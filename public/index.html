@@ -50,6 +50,16 @@ button:disabled{opacity:.5;cursor:default}
 .wrap{position:relative;max-width:440px;margin:0 auto}
 canvas{width:100%;height:auto;display:block}
 .ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border:14px solid transparent;border-top:26px solid var(--gold);border-bottom:0;filter:drop-shadow(0 1px 1px #0006);z-index:2}
+#chList{columns:2;font-size:.85rem;padding-left:22px}#chList li.on{font-weight:700;color:var(--gold)}
+textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}
+#reel{max-width:440px;margin:0 auto;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:2px solid var(--line);border-radius:18px}
+#reelArt{width:62%;height:62%;display:flex;align-items:center;justify-content:center}
+#reelArt img{width:100%;height:100%;object-fit:contain}
+#reelArt i{font:700 3.4rem/1 "Archivo Narrow",sans-serif;font-style:normal;color:#fff;background:#1f6f4a;width:140px;height:140px;border-radius:50%;display:grid;place-items:center}
+#reelName{font-weight:700;min-height:1.4em;text-align:center}
+#reel.landed{border-color:var(--gold)}
+#reel.landed #reelArt{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@media(prefers-reduced-motion:reduce){#reel.landed #reelArt{animation:none}}
 #res{text-align:center;margin:12px 0;min-height:3.2rem}
 #res b{font-family:"Archivo Narrow",sans-serif;font-size:2rem;display:block;line-height:1.1}
 #res span{color:var(--mut)}
@@ -80,6 +90,7 @@ button.sl{background:none;border:0;padding:0;border-radius:8px;font:inherit;font
 .sl.open .dot{border:2px solid var(--gold);color:#fff}
 .sl.on .dot{background:var(--gold);color:#14211b}
 #plist{display:block;max-height:none}
+#squad{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:280px;overflow:auto;padding:2px;align-content:start}
 .pv{display:flex;align-items:center;gap:10px;margin:8px 0}.pv .av{width:44px;height:44px}
 .pitches{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:10px}
 .phd{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;border-left:6px solid var(--c);background:var(--bg);border-radius:6px;margin-bottom:6px;font-family:"Archivo Narrow",sans-serif;font-size:1.15rem;min-width:0}
@@ -342,10 +353,17 @@ input,select{background:#0a0e14}
  <label class="chk"><input type="checkbox" id="tossOn" checked><span class="ct"><b>Toss for first pick</b><small>A coin flip for 2 players, a wheel for more.</small></span></label>
  <label class="chk"><input type="checkbox" id="snake" checked><span class="ct"><b>Snake order</b><small>The pick order reverses every round.</small></span></label>
  <label class="chk"><input type="checkbox" id="noRepOn"><span class="ct"><b>No repeat in a row</b><small>The club or country just spun is left off the next wheel.</small></span></label>
+ <label for="eraSel">Player pool</label>
+ <select id="eraSel"><option value="current">Current squads</option><option value="legends">Legends (all-time)</option><option value="both">Both</option></select>
+   <label class="chk"><input type="checkbox" id="squadOn"><span class="ct"><b>Squad players only</b><small>Picks must come from the team’s list, where there is one. Lists may have gaps.</small></span></label>
+ <label for="chSel">Challenge wheel</label>
+ <select id="chSel"><option value="off">Off</option><option value="classic">Classic challenges</option><option value="hard">Hard challenges</option><option value="mine">My challenges</option></select>
+ <div id="chBox" hidden><textarea id="chText" rows="5" aria-label="Challenges, one per line" placeholder="One challenge per line (2 to 12)"></textarea></div>
  <label for="rrN">Re-spins per player</label>
  <select id="rrN"><option value="0">None</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
  <label class="chk"><input type="checkbox" id="rrAnyOn"><span class="ct"><b>Re-spin on any pick</b><small>Use a re-spin on any of your picks, not only the first of a round.</small></span></label>
  <p id="setMsg" role="status"></p>
+ <button class="alt go" type="button" id="resume" hidden>Resume match</button>
  <button class="go" id="start" style="margin-top:6px">Start the draft</button>
   </div>
  </div>
@@ -375,7 +393,13 @@ input,select{background:#0a0e14}
   <label class="chk"><input type="checkbox" id="lobToss"><span class="ct"><b>Random first pick</b><small>A random player picks first.</small></span></label>
   <label class="chk"><input type="checkbox" id="lobSnake"><span class="ct"><b>Snake order</b><small>The pick order reverses every round.</small></span></label>
   <label class="chk"><input type="checkbox" id="lobNoRep"><span class="ct"><b>No repeat in a row</b><small>The club or country just spun is left off the next wheel.</small></span></label>
-  <label for="lobRR">Re-spins per player</label>
+ <label for="lobEra">Player pool</label>
+ <select id="lobEra"><option value="current">Current squads</option><option value="legends">Legends (all-time)</option><option value="both">Both</option></select>
+   <label class="chk"><input type="checkbox" id="lobSquad"><span class="ct"><b>Squad players only</b><small>Picks must come from the team’s list, where there is one. Lists may have gaps.</small></span></label>
+  <label for="lobChSel">Challenge wheel</label>
+ <select id="lobChSel"><option value="off">Off</option><option value="classic">Classic challenges</option><option value="hard">Hard challenges</option><option value="mine">My challenges</option></select>
+ <div id="lobChBox" hidden><textarea id="lobChText" rows="5" aria-label="Challenges, one per line" placeholder="One challenge per line (2 to 12)"></textarea></div>
+ <label for="lobRR">Re-spins per player</label>
   <select id="lobRR"><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
   <label class="chk"><input type="checkbox" id="lobRRAny"><span class="ct"><b>Re-spin on any pick</b><small>Use a re-spin on any of your picks, not only the first of a round.</small></span></label>
    <p class="sub2" id="lobWheel"></p>
@@ -392,7 +416,7 @@ input,select{background:#0a0e14}
  <p class="sub" id="tossHint"></p>
  <div id="tossStage"></div>
  <div id="tossRes" aria-live="polite"></div>
- <div class="btns"><button id="tossBtn"></button><button class="alt" id="tossSkip"></button></div>
+ <div class="btns"><button id="tossBtn"></button><button class="alt" id="tossSkip"></button><button class="alt" type="button" id="tossBack">← Back</button></div>
 </section>
 
 <section id="presets" class="card" hidden>
@@ -411,16 +435,17 @@ input,select{background:#0a0e14}
 </section>
 
 <section id="game" hidden>
- <div id="bar"></div><p id="score" hidden></p><p id="conn" hidden></p><p><button class="alt" id="gameLeave" hidden>Leave room</button></p>
+ <div id="bar"></div><p id="score" hidden></p><p id="conn" hidden></p><div class="btns"><button class="alt" type="button" id="gameBack">← Back</button><button class="alt" type="button" id="gameExit">Exit match</button><button class="alt" id="gameLeave" hidden>Exit room</button></div>
  <div class="grid">
   <div class="card">
-   <div class="wrap"><div class="ptr"></div><canvas id="wheel" width="460" height="460" aria-label="Spinning wheel"></canvas></div>
+   <div id="reel" aria-hidden="true"><div id="reelArt"></div><div id="reelName"></div></div>
+   <div id="chArea" hidden><div class="wrap"><div class="ptr"></div><canvas id="chWheel" width="460" height="460" aria-hidden="true"></canvas></div><ol id="chList"></ol></div>
    <div id="res" aria-live="polite"></div>
    <button class="go" id="spinBtn" style="margin-top:0"></button>
    <button class="alt" id="autoBtn" hidden></button>
    <button class="alt" id="voteBtn" hidden>Vote and scoreboard</button>
    <div id="pick" hidden>
-    <div id="plist"></div><div class="row2"><div><label for="pn">Type the player's name</label><input id="pn" autocomplete="off" placeholder="Type a name"></div>
+    <div id="plist"></div><div class="row2"><div><label for="pn">Search or type a player's name</label><input id="pn" autocomplete="off" placeholder="Type a name"></div>
     <div><label for="slot">Position</label><select id="slot"></select></div></div>
     <p id="msg"></p>
     <div class="btns"><button id="add">Confirm pick</button><button class="alt" id="reroll"></button></div>
@@ -451,25 +476,51 @@ const PAL=['#d6402f','#2f6fb5','#7a3fa0','#1f9aa0','#c25a1a','#b04f78'];
 const WC=['#0f3d2e','#1f6f4a','#17415c','#2b6a94'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S={},W={labels:[]},ang=0;
+let S={},W={labels:[]};
 try{localStorage.removeItem('sd_ph')}catch(e){}/* photos saved by an older version */
 
 function names(){const n=+$('#np').value,old=[...document.querySelectorAll('#names input')].map(e=>e.value),of=[...document.querySelectorAll('#names .pf')].map(e=>e.value);
  $('#names').innerHTML=Array.from({length:n},(_,i)=>`<div class="nf"><input aria-label="Player ${i+1} name" placeholder="Player ${i+1}" value="${esc(old[i]||'')}"><select class="pf" aria-label="Formation for player ${i+1}">${FO(of[i])}</select></div>`).join('')}
 $('#np').onchange=names;names();
 
-/* wheel */
-const cv=$('#wheel'),cx=cv.getContext('2d');
-function setWheel(labels){W.labels=labels;draw()}
-function draw(){const L=W.labels,N=L.length,s=cv.width,R=s/2-8,a=2*Math.PI/N;
- cx.clearRect(0,0,s,s);cx.save();cx.translate(s/2,s/2);cx.rotate(ang);
- L.forEach((l,i)=>{cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,R,i*a,(i+1)*a);cx.closePath();cx.fillStyle=WC[i%WC.length];cx.fill();cx.strokeStyle='#fffdf4';cx.lineWidth=2;cx.stroke();
-  cx.save();cx.rotate(i*a+a/2);cx.fillStyle='#fff';cx.font='700 '+(N>10?15:N>4?19:26)+'px "Archivo Narrow",sans-serif';cx.textAlign='right';cx.textBaseline='middle';cx.fillText(l.length>18?l.slice(0,17)+'…':l,R-14,0);cx.restore()});
- cx.restore();cx.beginPath();cx.arc(s/2,s/2,22,0,7);cx.fillStyle='#e8b923';cx.fill();cx.strokeStyle='#fffdf4';cx.lineWidth=4;cx.stroke()}
-function spin(){return new Promise(res=>{const N=W.labels.length,a=2*Math.PI/N,st=ang,d=Math.PI*2*(5+Math.random()*3)+Math.random()*Math.PI*2,
- dur=matchMedia('(prefers-reduced-motion: reduce)').matches?400:4200,t0=performance.now();
- (function f(now){const p=Math.min(1,(now-t0)/dur);ang=st+d*(1-Math.pow(1-p,3));draw();
-  if(p<1)requestAnimationFrame(f);else{const rel=(((-Math.PI/2-ang)%(2*Math.PI))+2*Math.PI)%(2*Math.PI);res(Math.floor(rel/a))}})(t0)})}
+/* shuffle: flags and badges flick past, slowing down, and stop on the pick */
+const FLAGS={"afghanistan":"af","aland-islands":"ax","albania":"al","algeria":"dz","american-samoa":"as","andorra":"ad","angola":"ao","anguilla":"ai","antarctica":"aq","antigua-and-barbuda":"ag","argentina":"ar","armenia":"am","aruba":"aw","ascension-island":"sh-ac","australia":"au","austria":"at","azerbaijan":"az","bahamas":"bs","bahrain":"bh","bangladesh":"bd","barbados":"bb","basque-country":"es-pv","belarus":"by","belgium":"be","belize":"bz","benin":"bj","bermuda":"bm","bhutan":"bt","bolivia":"bo","bonaire-sint-eustatius-and-saba":"bq","bosnia-and-herzegovina":"ba","botswana":"bw","bouvet-island":"bv","brazil":"br","british-indian-ocean-territory":"io","brunei-darussalam":"bn","bulgaria":"bg","burkina-faso":"bf","burundi":"bi","cabo-verde":"cv","cambodia":"kh","cameroon":"cm","canada":"ca","canary-islands":"ic","catalonia":"es-ct","cayman-islands":"ky","central-african-republic":"cf","central-european-free-trade-agreement":"cefta","chad":"td","chile":"cl","china":"cn","christmas-island":"cx","clipperton-island":"cp","cocos-keeling-islands":"cc","colombia":"co","comoros":"km","cook-islands":"ck","costa-rica":"cr","croatia":"hr","cuba":"cu","curacao":"cw","cyprus":"cy","czech-republic":"cz","cote-d-ivoire":"ci","democratic-republic-of-the-congo":"cd","denmark":"dk","diego-garcia":"dg","djibouti":"dj","dominica":"dm","dominican-republic":"do","east-african-community":"eac","ecuador":"ec","egypt":"eg","el-salvador":"sv","england":"gb-eng","equatorial-guinea":"gq","eritrea":"er","estonia":"ee","eswatini":"sz","ethiopia":"et","europe":"eu","falkland-islands":"fk","faroe-islands":"fo","federated-states-of-micronesia":"fm","fiji":"fj","finland":"fi","france":"fr","french-guiana":"gf","french-polynesia":"pf","french-southern-territories":"tf","gabon":"ga","galicia":"es-ga","gambia":"gm","georgia":"ge","germany":"de","ghana":"gh","gibraltar":"gi","greece":"gr","greenland":"gl","grenada":"gd","guadeloupe":"gp","guam":"gu","guatemala":"gt","guernsey":"gg","guinea":"gn","guinea-bissau":"gw","guyana":"gy","haiti":"ht","heard-island-and-mcdonald-islands":"hm","holy-see":"va","honduras":"hn","hong-kong":"hk","hungary":"hu","iceland":"is","india":"in","indonesia":"id","iran":"ir","iraq":"iq","ireland":"ie","isle-of-man":"im","israel":"il","italy":"it","jamaica":"jm","japan":"jp","jersey":"je","jordan":"jo","kazakhstan":"kz","kenya":"ke","kiribati":"ki","kosovo":"xk","kuwait":"kw","kyrgyzstan":"kg","laos":"la","latvia":"lv","league-of-arab-states":"arab","lebanon":"lb","lesotho":"ls","liberia":"lr","libya":"ly","liechtenstein":"li","lithuania":"lt","luxembourg":"lu","macau":"mo","madagascar":"mg","malawi":"mw","malaysia":"my","maldives":"mv","mali":"ml","malta":"mt","marshall-islands":"mh","martinique":"mq","mauritania":"mr","mauritius":"mu","mayotte":"yt","mexico":"mx","moldova":"md","monaco":"mc","mongolia":"mn","montenegro":"me","montserrat":"ms","morocco":"ma","mozambique":"mz","myanmar":"mm","namibia":"na","nauru":"nr","nepal":"np","netherlands":"nl","new-caledonia":"nc","new-zealand":"nz","nicaragua":"ni","niger":"ne","nigeria":"ng","niue":"nu","norfolk-island":"nf","north-korea":"kp","north-macedonia":"mk","northern-ireland":"gb-nir","northern-mariana-islands":"mp","norway":"no","oman":"om","pacific-community":"pc","pakistan":"pk","palau":"pw","panama":"pa","papua-new-guinea":"pg","paraguay":"py","peru":"pe","philippines":"ph","pitcairn":"pn","poland":"pl","portugal":"pt","puerto-rico":"pr","qatar":"qa","republic-of-the-congo":"cg","romania":"ro","russia":"ru","rwanda":"rw","reunion":"re","saint-barthelemy":"bl","saint-helena":"sh-hl","saint-helena-ascension-and-tristan-da-cunha":"sh","saint-kitts-and-nevis":"kn","saint-lucia":"lc","saint-martin":"mf","saint-pierre-and-miquelon":"pm","saint-vincent-and-the-grenadines":"vc","samoa":"ws","san-marino":"sm","sao-tome-and-principe":"st","saudi-arabia":"sa","scotland":"gb-sct","senegal":"sn","serbia":"rs","seychelles":"sc","sierra-leone":"sl","singapore":"sg","sint-maarten":"sx","slovakia":"sk","slovenia":"si","solomon-islands":"sb","somalia":"so","south-africa":"za","south-georgia-and-the-south-sandwich-islands":"gs","south-korea":"kr","south-sudan":"ss","spain":"es","sri-lanka":"lk","state-of-palestine":"ps","sudan":"sd","suriname":"sr","svalbard-and-jan-mayen":"sj","sweden":"se","switzerland":"ch","syria":"sy","taiwan":"tw","tajikistan":"tj","tanzania":"tz","thailand":"th","timor-leste":"tl","togo":"tg","tokelau":"tk","tonga":"to","trinidad-and-tobago":"tt","tristan-da-cunha":"sh-ta","tunisia":"tn","turkmenistan":"tm","turks-and-caicos-islands":"tc","tuvalu":"tv","turkiye":"tr","uganda":"ug","ukraine":"ua","united-arab-emirates":"ae","united-kingdom":"gb","united-nations":"un","united-states-minor-outlying-islands":"um","united-states-of-america":"us","unknown":"xx","uruguay":"uy","uzbekistan":"uz","vanuatu":"vu","venezuela":"ve","vietnam":"vn","virgin-islands-british":"vg","virgin-islands-u-s":"vi","wales":"gb-wls","wallis-and-futuna":"wf","western-sahara":"eh","yemen":"ye","zambia":"zm","zimbabwe":"zw","usa":"us","united-states":"us","america":"us","uk":"gb","korea":"kr","ivory-coast":"ci","turkey":"tr","czechia":"cz","holland":"nl","uae":"ae","dr-congo":"cd","congo":"cg","cape-verde":"cv","bosnia":"ba","macedonia":"mk","republic-of-ireland":"ie","palestine":"ps"};/* country name (slugged) -> flag file */
+const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const ALIAS={'manchester-city':'man-city','manchester-united':'man-united','bayern-munich':'bayern','bayern-munchen':'bayern','paris-saint-germain':'psg','atletico-madrid':'atletico','milan':'ac-milan','borussia-dortmund':'dortmund','inter-milan':'inter','spurs':'tottenham','tottenham-hotspur':'tottenham','monaco':'as-monaco','porto':'fc-porto','leverkusen':'bayer-leverkusen','newcastle-united':'newcastle','leeds':'leeds-united','sporting':'sporting-cp','betis':'real-betis','napoli-fc':'napoli','as-roma':'roma','lens':'rc-lens','strasbourg':'rc-strasbourg-alsace','stuttgart':'vfb-stuttgart','frankfurt':'eintracht-frankfurt','leipzig':'rb-leipzig','villa':'aston-villa','forest':'nottingham-forest','como':'como-1907'};/* other spellings of a club -> its badge file */
+const artSrc=(n,k)=>k!='club'&&Object.hasOwn(FLAGS,slug(n))?`/flags/${FLAGS[slug(n)]}.svg`:`/badges/${ALIAS[slug(n)]||slug(n)}.png`;
+const IMG={};/* name -> Image, so each file is asked for once */
+function img(n,k){const src=artSrc(n,k);if(!IMG[src]){const i=new Image();i.alt='';i.src=src;IMG[src]=i}return IMG[src]}
+const isPos=n=>Object.values(FORM).some(f=>f.flat().includes(n));
+function showTile(n,landed,k){const art=$('#reelArt'),mark=t=>{const e=document.createElement('i');e.textContent=t;art.replaceChildren(e)};
+ $('#reel').classList.toggle('landed',!!landed);$('#reelName').textContent=n&&!isPos(n)?n:'';
+ if(!n)return mark('?');if(isPos(n))return mark(n);
+ const i=img(n,k),initials=n.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();
+ if(i.complete&&i.naturalWidth)art.replaceChildren(i);else mark(initials)}
+function setWheel(labels,kinds){W.labels=labels;W.kinds=kinds||[];labels.forEach((n,j)=>{if(!isPos(n))img(n,W.kinds[j])})}
+let reelRun=0;
+function shuffleTo(index){return new Promise(res=>{const L=W.labels,run=++reelRun,dur=matchMedia('(prefers-reduced-motion: reduce)').matches?300:3600,t0=Date.now();let last=-1;
+ (function step(){if(run!==reelRun)return res();const p=(Date.now()-t0)/dur;
+  if(p>=1){showTile(L[index],true,W.kinds[index]);return res()}
+  let i=Math.floor(Math.random()*L.length);if(i===last)i=(i+1)%L.length;last=i;showTile(L[i],false,W.kinds[i]);
+  setTimeout(step,70+330*p*p*p)})()})}
+async function spin(){const i=Math.floor(Math.random()*W.labels.length);await shuffleTo(i);return i}
+
+/* challenge wheel: numbered slices, spun after the team (and position). Players judge it themselves. */
+const CHALLENGES={classic:['Left-footed player','Retired player','Still playing today','Born in the 1990s','Has played in England','Has played in Spain','Wore the number 10','Free pick'],
+ hard:['Never won the Champions League','Never won a Ballon d’Or','Played for 4 or more clubs','Born before 1985','Known by a single name','Has captained their country','No World Cup winners','Free pick']};
+const lines=t=>{const a=[...new Set(t.split('\n').map(x=>x.replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40)).filter(Boolean))].slice(0,12);return a.length>1?a:[]};
+const chValue=p=>{const v=$('#'+p+'Sel').value;return v=='off'?[]:v=='mine'?lines($('#'+p+'Text').value):CHALLENGES[v]};
+function chShow(p,list){const s=JSON.stringify(list||[]),v=!list||!list.length?'off':Object.keys(CHALLENGES).find(k=>JSON.stringify(CHALLENGES[k])==s)||'mine';$('#'+p+'Sel').value=v;$('#'+p+'Box').hidden=v!='mine';if(v=='mine')$('#'+p+'Text').value=list.join('\n')}
+let chAng=0,chRun=0;
+function chDraw(list,on){const c=$('#chWheel'),x=c.getContext('2d'),N=list.length,R=c.width/2-8,a=2*Math.PI/N;x.clearRect(0,0,c.width,c.height);x.save();x.translate(c.width/2,c.height/2);x.rotate(chAng);
+ list.forEach((_,i)=>{x.beginPath();x.moveTo(0,0);x.arc(0,0,R,i*a,(i+1)*a);x.fillStyle=i==on?'#e8b923':i%2?'#1f6f4a':'#17324d';x.fill();x.save();x.rotate(i*a+a/2);x.fillStyle=i==on?'#000':'#fff';x.font='700 28px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,R*.72,0);x.restore()});x.restore();
+ $('#chList').innerHTML=list.map((t,i)=>`<li${i==on?' class="on"':''}>${esc(t)}</li>`).join('')}
+function chSpin(list,index){return new Promise(res=>{$('#chArea').hidden=false;const run=++chRun,a=2*Math.PI/list.length,from=chAng,turn=2*Math.PI;
+ const end=-Math.PI/2-(index+.5)*a,d=5*turn+(((end-from)%turn)+turn)%turn,dur=matchMedia('(prefers-reduced-motion: reduce)').matches?300:3200,t0=Date.now();
+ (function f(){if(run!==chRun)return res();const p=Math.min(1,(Date.now()-t0)/dur);chAng=from+d*(1-Math.pow(1-p,3));chDraw(list,p<1?-1:index);if(p<1)setTimeout(f,16);else res()})()})}
+for(const p of['ch','lobCh'])$('#'+p+'Sel').addEventListener('change',()=>{const v=$('#'+p+'Sel').value;$('#'+p+'Box').hidden=v!='mine';if(v=='mine'&&!$('#'+p+'Text').value)$('#'+p+'Text').value=CHALLENGES.classic.join('\n')});
+try{$('#chText').value=localStorage.getItem('sd_ch')||''}catch(e){}
+$('#chText').oninput=()=>{try{localStorage.setItem('sd_ch',$('#chText').value)}catch(e){}};
 
 /* game */
 const who=()=>{const n=S.players.length,r=Math.floor(S.t/n),i=S.t%n,o=S.order;return S.snake&&r%2?o[n-1-i]:o[i]};
@@ -483,9 +534,9 @@ function newLabels(){let o=pool();if(S.noRepeat&&S.last){const l=o.filter(x=>!(x
 
 /* wheel presets: which clubs and countries can come up. Saved on this device; the host's choice is sent to the room. */
 const PRE_KEY='sd_presets';let PRESETS=[],PSEL='all',PEDIT='all',PBACK='setup';
-const BUILT=[{id:'all',name:'All teams'},{id:'clubs',name:'All clubs'},{id:'nats',name:'All countries'}];
+const BUILT=[{id:'all',name:'All teams'}];
 const allClubs=()=>[...CLUB_NAMES],allNats=()=>[...NAT_NAMES];
-function presetById(id){const b=BUILT.find(x=>x.id==id);if(b)return{id:b.id,name:b.name,built:true,clubs:id=='nats'?[]:allClubs(),nations:id=='clubs'?[]:allNats(),customClubs:[],customNations:[]};return PRESETS.find(p=>p.id==id)||null}
+function presetById(id){const b=BUILT.find(x=>x.id==id);if(b)return{id:b.id,name:b.name,built:true,clubs:allClubs(),nations:allNats(),customClubs:[],customNations:[]};return PRESETS.find(p=>p.id==id)||null}
 const strs=a=>Array.isArray(a)?a.map(x=>String(x).replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,24)).filter(Boolean):[];
 const CUSTOM_MAX=30;
 function loadPresets(){PRESETS=[];try{const a=JSON.parse(localStorage.getItem(PRE_KEY)||'[]');if(Array.isArray(a))PRESETS=a.filter(p=>p&&typeof p.id=='string'&&Array.isArray(p.clubs)&&Array.isArray(p.nations)).slice(0,30).map(p=>({id:p.id,name:String(p.name||'My wheel').slice(0,30),clubs:strs(p.clubs),nations:strs(p.nations),customClubs:strs(p.customClubs).slice(0,CUSTOM_MAX),customNations:strs(p.customNations).slice(0,CUSTOM_MAX)}))}catch(e){}
@@ -495,11 +546,17 @@ const savePresets=()=>{try{localStorage.setItem(PRE_KEY,JSON.stringify(PRESETS))
 function wheelOf(id){if(id=='all')return null;if(id=='__room')return OL.roomWheel||null;const p=presetById(id);if(!p)return null;return{name:p.name,clubs:p.clubs.filter(n=>CLUB_NAMES.includes(n)||(p.customClubs||[]).includes(n)),nations:p.nations.filter(n=>NAT_NAMES.includes(n)||(p.customNations||[]).includes(n))}}
 function matchPreset(w){if(!w)return'all';const key=x=>JSON.stringify([[...x.clubs].sort(),[...x.nations].sort()]),k=key(w);
  for(const id of[...BUILT.map(b=>b.id),...PRESETS.map(p=>p.id)]){if(id=='all')continue;const q=wheelOf(id);if(q&&key(q)==k)return id}return null}
-const wheelInfo=w=>w?`${w.name}: ${w.clubs.length} club${w.clubs.length==1?'':'s'}, ${w.nations.length} countr${w.nations.length==1?'y':'ies'}`:`All teams: ${allClubs().length} clubs, ${allNats().length} countries`;
-function presetOptions(extra){return'<optgroup label="Built in">'+BUILT.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')+'</optgroup>'+(PRESETS.length?'<optgroup label="My presets">'+PRESETS.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+'</optgroup>':'')+(extra||'')}
-function fillSetupPreset(){const a=$('#preset');a.innerHTML=presetOptions();if(!presetById(PSEL))PSEL='all';a.value=PSEL;$('#presetInfo').textContent=wheelInfo(wheelOf(PSEL))}
-function syncLobPreset(w){const b=$('#lobPreset');if(document.activeElement===b)return;const m=matchPreset(w);b.innerHTML=presetOptions(m==null?`<option value="__room">${esc(w.name)} (this room)</option>`:'');b.value=m==null?'__room':m}
-$('#preset').onchange=()=>{PSEL=$('#preset').value;savePresets();$('#presetInfo').textContent=wheelInfo(wheelOf(PSEL))};
+/* "What goes on the wheel" picks the kind of team; a preset only picks which teams of that kind */
+const plural=(n,one,many)=>`${n} ${n==1?one:many}`;
+function teamsIn(w,src){const c=(w?w.clubs:allClubs()).length,t=(w?w.nations:allNats()).length;return{c:src=='nat'?0:c,t:src=='club'?0:t}}
+const usable=(w,src)=>{const n=teamsIn(w,src);return n.c+n.t>=2};
+function wheelInfo(w,src){const n=teamsIn(w,src),parts=[];if(src!='nat')parts.push(plural(n.c,'club','clubs'));if(src!='club')parts.push(plural(n.t,'country','countries'));return`${w?w.name:'All teams'}: ${parts.join(', ')}`}
+function presetOptions(extra,src){const opt=x=>{const off=src&&!usable(wheelOf(x.id),src);return`<option value="${esc(x.id)}"${off?' disabled':''}>${esc(x.name)}${off?(src=='club'?' (needs 2 clubs)':src=='nat'?' (needs 2 countries)':' (needs 2 teams)'):''}</option>`};
+ return'<optgroup label="Built in">'+BUILT.map(opt).join('')+'</optgroup>'+(PRESETS.length?'<optgroup label="My presets">'+PRESETS.map(opt).join('')+'</optgroup>':'')+(extra||'')}
+function fillSetupPreset(){const a=$('#preset'),src=$('#src').value;if(!presetById(PSEL)||!usable(wheelOf(PSEL),src))PSEL='all';a.innerHTML=presetOptions('',src);a.value=PSEL;$('#presetInfo').textContent=wheelInfo(wheelOf(PSEL),src)}
+function syncLobPreset(w){const b=$('#lobPreset');if(document.activeElement===b)return;const m=matchPreset(w);b.innerHTML=presetOptions(m==null?`<option value="__room">${esc(w.name)} (this room)</option>`:'',$('#lobSrc').value);b.value=m==null?'__room':m}
+$('#preset').onchange=()=>{PSEL=$('#preset').value;savePresets();fillSetupPreset()};
+$('#src').onchange=()=>{const before=PSEL;fillSetupPreset();if(PSEL!=before){savePresets();$('#presetInfo').textContent+='. Your preset did not have enough teams for this choice.'}};
 $('#presetEdit').onclick=()=>showPresets('setup');$('#lobPresetEdit').onclick=()=>showPresets('lobby');
 
 /* the presets page */
@@ -514,9 +571,11 @@ function renderPresets(){const p=presetById(PEDIT),ro=!!p.built;
  for(const id of['pAddC','pAddCb','pAddN','pAddNb'])$('#'+id).disabled=ro;
  for(const b of document.querySelectorAll('#presets [data-all],#presets [data-none]'))b.disabled=ro;
  $('#pDel').hidden=ro;$('#pRo').hidden=!ro;$('#pDup').textContent=ro?'Duplicate to edit':'Duplicate';pCount()}
+const editSrc=()=>$(PBACK=='lobby'?'#lobSrc':'#src').value;
 function pCount(){const p=presetById(PEDIT),w=wheelOf(PEDIT),c=w?w.clubs.length:allClubs().length,t=w?w.nations.length:allNats().length;
  $('#pcT').textContent=`Clubs (${c} of ${allClubs().length+p.customClubs.length})`;$('#pnT').textContent=`Countries (${t} of ${allNats().length+p.customNations.length})`;
- const bad=c+t<2;$('#pMsg').textContent=bad?'Pick at least 2 teams to use this preset.':'';$('#pUse').disabled=bad}
+ const src=editSrc(),bad=!usable(w,src);$('#pClubs').parentElement.hidden=src=='nat';$('#pNats').parentElement.hidden=src=='club';
+ $('#pMsg').textContent=bad?`Pick at least 2 ${src=='club'?'clubs':src=='nat'?'countries':'teams'} to use this preset.`:'';$('#pUse').disabled=bad}
 const editable=()=>PRESETS.find(x=>x.id==PEDIT);
 function addPreset(name,base){if(PRESETS.length>=30){$('#pMsg').textContent='You can keep up to 30 presets. Delete one first.';return}
  const p={id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:name.slice(0,30),clubs:[...base.clubs],nations:[...base.nations],customClubs:[...base.customClubs],customNations:[...base.customNations]};PRESETS.push(p);PEDIT=p.id;savePresets();renderPresets();$('#pName').focus();$('#pName').select()}
@@ -542,9 +601,17 @@ $('#pUse').onclick=()=>{if($('#pUse').disabled)return;PSEL=PEDIT;savePresets();c
 $('#pBack').onclick=closePresets;
 loadPresets();fillSetupPreset();
 
-$('#start').onclick=()=>{
+/* Back keeps a single-device match so it can be resumed; Exit throws it away. Online rooms only have Exit. */
+function toSetup(keep){$('#game').hidden=true;$('#toss').hidden=true;$('#endModal').hidden=true;$('#editModal').hidden=true;$('#setup').hidden=false;$('#resume').hidden=!keep;scrollTo(0,0)}
+$('#gameBack').onclick=()=>{if(!S.busy)toSetup(true)};
+$('#gameExit').onclick=()=>{if(!S.busy&&(S.done||confirm('Exit this match? The squads will be lost.')))toSetup(false)};
+$('#tossBack').onclick=()=>{if(!TS.busy)toSetup(false)};
+$('#resume').onclick=()=>{$('#setup').hidden=true;$('#game').hidden=false;render()};
+
+$('#start').onclick=()=>{const paused=!$('#resume').hidden,old=S;S={...S};const keep=msg=>{S=old;$('#setMsg').textContent=msg};
  S.respins=+$('#rrN').value;S.rrAny=$('#rrAnyOn').checked;S.players=[...document.querySelectorAll('#names input')].map((e,i)=>({name:e.value.trim()||'Player '+(i+1),color:PAL[i],squad:Array(11).fill(null),rr:S.respins,...mk(document.querySelectorAll('#names .pf')[i].value)}));
- S.src=$('#src').value;S.posOn=$('#posOn').checked;S.snake=$('#snake').checked;S.used=[];S.last=null;S.noRepeat=$('#noRepOn').checked;S.wheel=wheelOf($('#preset').value);$('#setMsg').textContent='';if(pool().length<2){$('#setMsg').textContent='The wheel needs at least 2 teams. Choose a bigger preset or another wheel type.';return}if(S.noRepeat&&pool().length<3){$('#setMsg').textContent='"No repeat in a row" needs at least 3 teams on the wheel.';return}S.t=0;S.cur=null;S.sel=null;S.done=false;S.busy=false;
+ S.src=$('#src').value;S.posOn=$('#posOn').checked;S.snake=$('#snake').checked;S.used=[];S.last=null;S.noRepeat=$('#noRepOn').checked;S.squadOnly=$('#squadOn').checked;S.era=$('#eraSel').value;S.wheel=wheelOf($('#preset').value);S.challenges=chValue('ch');if($('#chSel').value=='mine'&&!S.challenges.length)return keep('Write at least 2 challenges, one per line.');$('#setMsg').textContent='';if(pool().length<2)return keep('The wheel needs at least 2 teams. Choose a bigger preset or another wheel type.');if(S.noRepeat&&pool().length<3)return keep('"No repeat in a row" needs at least 3 teams on the wheel.');S.t=0;S.heldCh=null;S.cur=null;S.sel=null;S.done=false;S.busy=false;
+ if(paused){if(!confirm('Start a new match? The one you paused will be lost.'))return keep('');$('#resume').hidden=true}
  S.order=S.players.map((_,i)=>i);if($('#tossOn').checked)openToss();else begin()};
 function begin(){$('#setup').hidden=true;$('#toss').hidden=true;$('#game').hidden=false;newLabels();S.view=who();render()}
 
@@ -568,12 +635,12 @@ $('#voteBox').addEventListener('click',async e=>{const b=e.target.closest('[data
 $('#voteBtn').onclick=()=>{OL.endHide=false;endUI()};
 /* fix a typo in a pick */
 let ED=null;
-function openEdit(pi,i){const q=S.players[pi];if(!q||!q.squad[i])return;ED={pi,i};$('#edName').value=q.squad[i];$('#edMsg').textContent='';$('#editModal').hidden=false;$('#edName').focus();$('#edName').select()}
+function openEdit(pi,i){if(S.squadOnly)return;const q=S.players[pi];if(!q||!q.squad[i])return;ED={pi,i};$('#edName').value=q.squad[i];$('#edMsg').textContent='';$('#editModal').hidden=false;$('#edName').focus();$('#edName').select()}
 function closeEdit(){$('#editModal').hidden=true;ED=null}
 async function saveEdit(){if(!ED)return;const nm=$('#edName').value.replace(/\s+/g,' ').trim(),q=S.players[ED.pi],old=q.squad[ED.i];
  if(!nm){$('#edMsg').textContent='Type the name first.';return}
  if(S.online){try{await onState(await post('rename',{slot:ED.i,name:nm}));closeEdit()}catch(e){if(e.status===404||e.status===403)return olErr(e);$('#edMsg').textContent=e.message}return}
- if(nm.toLowerCase()!=old.toLowerCase()&&S.players.some(x=>x.squad.some(v=>v&&v.toLowerCase()==nm.toLowerCase()))){$('#edMsg').textContent=nm+' is already drafted. Pick someone else.';return}
+ if(plain(nm)!=plain(old)&&S.players.some(x=>x.squad.some(v=>v&&plain(v)==plain(nm)))){$('#edMsg').textContent=nm+' is already drafted. Pick someone else.';return}
  q.squad[ED.i]=nm;closeEdit();drawPitches()}
 $('#edSave').onclick=saveEdit;$('#edCancel').onclick=closeEdit;
 $('#edName').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();saveEdit()}else if(e.key=='Escape')closeEdit()});
@@ -587,12 +654,14 @@ function render(){const n=S.players.length;
  if(S.done){$('#bar').innerHTML='Draft complete<small>Final squads are shown side by side.</small>';$('#res').innerHTML='';$('#pick').hidden=true;
   $('#spinBtn').textContent=S.online?'Leave room':'New draft';$('#spinBtn').disabled=false;$('#spinBtn').hidden=false;autoUI(null,false);
   if(S.online){const b=$('#autoBtn');b.hidden=false;b.textContent='New game';b.disabled=S.busy}return}
- const r=Math.floor(S.t/n)+1,c=S.cur,ready0=c&&(!S.posOn||c.pos),mine=!S.online||who()===S.me,ready=ready0&&mine;
+ const r=Math.floor(S.t/n)+1,c=S.cur,chOn=(S.challenges||[]).length>1,ready0=c&&(!S.posOn||c.pos)&&(!chOn||c.ch),mine=!S.online||who()===S.me,ready=ready0&&mine;
  $('#bar').innerHTML=`<span style="color:${p.color}">${esc(p.name)}</span>${S.online&&mine?' (you)':''} is on the clock<small>Round ${r} of 11. Pick ${S.t%n+1} of ${n} from this spin.${S.online?' Room '+esc(OL.id)+'.'+(S.t==0&&S.toss?' '+esc(S.players[S.order[0]].name)+' won the toss.':''):''}</small>`;
- if(!c)setWheel(S.labs.map(x=>x.n));
+ if(!c){setWheel(S.labs.map(x=>x.n),S.labs.map(x=>x.k));showTile('')}else if($('#reelArt').textContent!==c.pos){showTile(c.n,true,c.k);$('#reelName').textContent=''}
  $('#res').innerHTML=c?`<b>${esc(c.n)}</b><span>${c.k=='club'?'Club':'Country'}${c.pos?(mine?'. You need a ':'. '+esc(p.name)+' needs a ')+c.pos+'.':''}</span>`:`<span>${mine?'Spin to find out which club or country you draft from.':'Waiting for '+esc(p.name)+' to spin the wheel.'}</span>`;
+ $('#chArea').hidden=!chOn||!c||(S.posOn&&!c.pos);if(chOn)chDraw(S.challenges,c&&c.ch?S.challenges.indexOf(c.ch):-1);
+ if(c&&c.ch)$('#res').insertAdjacentHTML('beforeend',`<span><b>Challenge: ${esc(c.ch)}</b></span>`);
  $('#spinBtn').hidden=!!ready0||!mine;$('#spinBtn').disabled=S.busy;
- $('#spinBtn').textContent=!c?'Spin the club or country wheel':'Spin the position wheel';
+ $('#spinBtn').textContent=!c?'Spin the club or country wheel':S.posOn&&!c.pos?'Spin the position wheel':'Spin the challenge wheel';
  autoUI(p,mine);
  $('#pick').hidden=!ready;
  if(ready){const list=[];
@@ -604,17 +673,18 @@ $('#spinBtn').onclick=async()=>{
  if(S.online){if(S.done)return leaveRoom();return olSpin()}
  if(S.done){S.done=false;$('#game').hidden=true;$('#setup').hidden=false;return}
  if(S.busy)return;S.busy=true;$('#spinBtn').disabled=true;const p=S.players[who()];
- if(!S.cur){const i=await spin();S.cur={...S.labs[i]};S.last={n:S.cur.n,k:S.cur.k};S.used.push({n:S.cur.n,k:S.cur.k});if(S.posOn&&open(p).length==1)S.cur.pos=open(p)[0]}
+ if(!S.cur){const i=await spin();S.cur={...S.labs[i]};if(S.heldCh){S.cur.ch=S.heldCh;S.heldCh=null}S.last={n:S.cur.n,k:S.cur.k};S.used.push({n:S.cur.n,k:S.cur.k});if(S.posOn&&open(p).length==1)S.cur.pos=open(p)[0]}
  else if(S.posOn&&!S.cur.pos){const o=open(p);setWheel(o.length>1?o:[...o,...o]);const i=await spin();S.cur.pos=W.labels[i]}
+ else if((S.challenges||[]).length>1&&!S.cur.ch){const i=Math.floor(Math.random()*S.challenges.length);await chSpin(S.challenges,i);S.cur.ch=S.challenges[i]}
  S.busy=false;render()};
 
-$('#reroll').onclick=()=>{if(S.online)return olReroll();const p=S.players[who()];if(p.rr<1||(!S.rrAny&&S.t%S.players.length))return;p.rr--;S.cur=null;S.sel=null;newLabels();render()};
+$('#reroll').onclick=()=>{if(S.online)return olReroll();const p=S.players[who()];if(p.rr<1||(!S.rrAny&&S.t%S.players.length))return;p.rr--;S.heldCh=S.cur&&S.cur.ch;S.cur=null;S.sel=null;newLabels();render()};
 
 
 /* first-pick toss */
 let TS={};
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function openToss(){const P=S.players,n=P.length;TS={done:false,busy:false,ang:0};
+function openToss(){const P=S.players,n=P.length;$('#tossBack').hidden=!!S.online;TS={done:false,busy:false,ang:0};
  $('#setup').hidden=true;$('#game').hidden=true;$('#toss').hidden=false;$('#tossRes').innerHTML='';
  $('#tossSkip').hidden=false;$('#tossSkip').textContent='Skip, '+P[0].name+' starts';
  if(n==2){const f=(q,l)=>`<div class="face" style="background:${q.color}${l?';transform:rotateY(180deg)':''}"><b>${esc(ini(q.name))}</b><small>${esc(q.name)}</small><em>${l?'TAILS':'HEADS'}</em></div>`;
@@ -646,20 +716,43 @@ $('#tossSkip').onclick=()=>{if(!TS.busy){S.order=S.players.map((_,i)=>i);begin()
 
 function ini(n){return n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
 function av(n){let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return `<span class="av" style="background:hsl(${h} 45% 38%)">${esc(ini(n))}</span>`}
+/* Squad lists (players.json). They only suggest names: typing any other name still works. */
+let SQUADS={club:{},country:{}};
+fetch('/players.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;SQUADS=j;if(S.pl&&!$('#pick').hidden)plist(...S.pl)}).catch(()=>{});
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const FITS={GK:/goalkeeper/,CB:/cent(re|er|ral)[- ]?(back|half|defender)|^defender|sweeper/,LB:/left[- ](wing[- ])?back|^(full|wing)[- ]?back|^defender/,RB:/right[- ](wing[- ])?back|^(full|wing)[- ]?back|^defender/,
+ CDM:/wing half|defensive midfield|^midfielder|central midfield/,CM:/midfield|wing half/,CAM:/attacking midfield|^midfielder|playmaker/,LM:/left (midfield|wing)|^winger|^midfielder|wide/,RM:/right (midfield|wing)|^winger|^midfielder|wide/,
+ LW:/left wing(?![- ]back)|^winger|^forward|wide/,RW:/right wing(?![- ]back)|^winger|^forward|wide/,ST:/striker|forward/};
+const fits=(x,t)=>!!FITS[t]&&x.slice(1).some(v=>v&&FITS[t].test(v.toLowerCase()));
+let LEGENDS={club:{},country:{}};
+fetch('/legends.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;LEGENDS=j;if(S.pl&&!$('#pick').hidden)plist(...S.pl)}).catch(()=>{});
+function squadOf(c){const k=c.k=='club'?'club':'country',era=S.era||'current',now=era=='legends'?[]:(SQUADS[k]||{})[c.n]||[],past=era=='current'?[]:(LEGENDS[k]||{})[c.n]||[],have=new Set(now.map(x=>plain(x[0])));return now.concat(past.filter(x=>!have.has(plain(x[0]))))}
 function plist(list,p,c){S.pl=[list,p,c];const t=S.sel!=null?p.slots[S.sel]:null;
- $('#plist').innerHTML=t?`<p class="hint">Type the name of any ${esc(c.n)} player for your ${t} spot.</p><div id="prev"></div>`:`<p class="hint">Tap an empty position on your pitch, then type the name of a ${esc(c.n)} player.</p>`;prev()}
-function prev(){const n=$('#pn').value.trim(),e=$('#prev');if(e)e.innerHTML=n?`<div class="pv">${av(n)}<b>${esc(n)}</b></div>`:''}
+ if(!t){$('#plist').innerHTML=`<p class="hint">Tap an empty position on your pitch, then pick a ${esc(c.n)} player.</p>`;return}
+ const all=squadOf(c);
+ $('#plist').innerHTML=`<p class="hint">${all.length?`Choose a player from ${esc(c.n)} for your ${t} spot${strictList(c)?'.':', or type another name.'}`:`Type the name of any ${esc(c.n)} player for your ${t} spot.`}</p><div id="prev"></div><div id="squad"></div>`;prev()}
+function squadList(){const box=$('#squad');if(!box||!S.pl)return;const[,p,c]=S.pl,t=S.sel!=null?p.slots[S.sel]:null,typed=$('#pn').value.trim(),all=squadOf(c);
+ const exact=all.some(x=>x[0]==typed),q=exact?'':plain(typed),taken=new Set(S.players.flatMap(s=>s.squad).filter(Boolean).map(plain));
+ const found=all.filter(x=>plain(x[0]).includes(q));
+ const btn=x=>`<button type="button" class="pl${x[0]==typed?' sel':''}" data-name="${esc(x[0])}"${taken.has(plain(x[0]))?' disabled':''}><span>${esc(x[0])}</span><em>${esc(x[1])}</em></button>`;
+ const group=(title,l)=>l.length?`<p class="hint">${title}</p>${l.map(btn).join('')}`:'';
+ box.innerHTML=group('Fits this position',found.filter(x=>fits(x,t)))+group('Other positions',found.filter(x=>!fits(x,t)))}
+function prev(){const n=$('#pn').value.trim(),e=$('#prev');if(e)e.innerHTML=n?`<div class="pv">${av(n)}<b>${esc(n)}</b></div>`:'';squadList()}
 $('#pn').addEventListener('input',prev);
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b||b.disabled)return;const top=$('#squad').scrollTop;$('#pn').value=b.dataset.name;$('#msg').textContent='';prev();$('#squad').scrollTop=top});
+/* "squad players only": the listed spelling, or null. Teams with no usable list accept any name. */
+const strictList=c=>{if(!S.squadOnly)return null;const l=squadOf(c),taken=new Set(S.players.flatMap(q=>q.squad).filter(Boolean).map(plain));return l.length<11||l.every(x=>taken.has(plain(x[0])))?null:l};
 function place(nm){const p=S.players[who()];nm=nm.trim().replace(/\s+/g,' ');
  if(S.sel==null){$('#msg').textContent='Tap an empty position on your pitch first.';return}
  if(!nm){$('#msg').textContent='Choose a player or type a name.';return}
  if(S.online)return olPick(nm);
- if(S.players.some(q=>q.squad.some(v=>v&&v.toLowerCase()==nm.toLowerCase()))){$('#msg').textContent=nm+' is already drafted. Pick someone else.';return}
+ const strict=strictList(S.cur);if(strict){const hit=strict.find(x=>plain(x[0])==plain(nm));if(!hit){$('#msg').textContent=`Choose a name from the ${S.cur.n} list.`;return}nm=hit[0]}
+ if(S.players.some(q=>q.squad.some(v=>v&&plain(v)==plain(nm)))){$('#msg').textContent=nm+' is already drafted. Pick someone else.';return}
  p.squad[S.sel]=nm;S.t++;S.cur=S.t%S.players.length?{n:S.cur.n,k:S.cur.k}:null;S.sel=null;newLabels();S.view=S.t>=11*S.players.length?0:who();render()}
 $('#add').onclick=()=>place($('#pn').value);
 $('#pitch').addEventListener('click',e=>{const ed=e.target.closest('.ed');if(ed){openEdit(+ed.dataset.p,+ed.dataset.i);return}const b=e.target.closest('.sl.open');if(b){S.sel=+b.dataset.i;render()}});
 function drawPitches(){const n=S.players.length;$('#pitch').style.setProperty('--n',n<=3?n:Math.ceil(n/2));$('#pitch').innerHTML=S.players.map(q=>pitch(q)).join('')}
-function slot(p,i){const SLOTS=p.slots,v=p.squad[i];const act=!v&&!S.done&&S.cur&&(!S.posOn||S.cur.pos)&&p===S.players[who()]&&(!S.online||who()===S.me)&&(!S.posOn||SLOTS[i]==S.cur.pos);if(act)return `<button type="button" class="sl open${S.sel==i?' on':''}" data-i="${i}" aria-label="Fill ${SLOTS[i]}"><div class="dot">${SLOTS[i]}</div><span>${S.sel==i?'Selected':'Tap'}</span></button>`;const ed=v&&v!='Skipped'&&(!S.online||p===S.players[S.me])?`<button type="button" class="ed" data-p="${S.players.indexOf(p)}" data-i="${i}" aria-label="Fix the name ${esc(v)}" title="Fix a typo">✎</button>`:'';return `<div class="sl"><div class="dot ${v?'f':''}" style="${v?'background:'+p.color:''}">${SLOTS[i]}</div><span>${v?esc(v):''}</span>${ed}</div>`}
+function slot(p,i){const SLOTS=p.slots,v=p.squad[i];const act=!v&&!S.done&&S.cur&&(!S.posOn||S.cur.pos)&&p===S.players[who()]&&(!S.online||who()===S.me)&&(!S.posOn||SLOTS[i]==S.cur.pos);if(act)return `<button type="button" class="sl open${S.sel==i?' on':''}" data-i="${i}" aria-label="Fill ${SLOTS[i]}"><div class="dot">${SLOTS[i]}</div><span>${S.sel==i?'Selected':'Tap'}</span></button>`;const ed=!S.squadOnly&&v&&v!='Skipped'&&(!S.online||p===S.players[S.me])?`<button type="button" class="ed" data-p="${S.players.indexOf(p)}" data-i="${i}" aria-label="Fix the name ${esc(v)}" title="Fix a typo">✎</button>`:'';return `<div class="sl"><div class="dot ${v?'f':''}" style="${v?'background:'+p.color:''}">${SLOTS[i]}</div><span>${v?esc(v):''}</span>${ed}</div>`}
 function pitch(p){const row=a=>`<div class="row">${a.map(i=>slot(p,i)).join('')}</div>`;
  const on=!S.done&&p===S.players[who()];return `<div class="pcol${on?' turn':''}"><div class="phd" style="--c:${p.color}"><b>${esc(p.name)}</b><span>${p.f} (${p.squad.filter(Boolean).length}/11)</span></div><div class="pitch" role="group" aria-label="${esc(p.name)} squad">${p.rows.map(row).join('')}</div></div>`}
 
@@ -701,14 +794,14 @@ async function enterRoom(mode){const name=$('#onName').value.trim(),code=$('#onC
  try{const sv=getSess();
   const j=mode=='create'?await olApi('POST','',{name}):await olApi('POST','/'+encodeURIComponent(code)+'/join',{name,token:sv&&sv.id==code?sv.token:undefined});
   OL.id=j.room;OL.token=j.token;saveSess();msg.textContent='';startOnline(j.state);
-  if(mode=='create'){const w=wheelOf(PSEL);if(w)post('settings',{options:{wheel:w}}).then(onState).catch(()=>{})}}
+  if(mode=='create'){const w=wheelOf(PSEL),ch=chValue('ch'),so=$('#squadOn').checked,era=$('#eraSel').value;if(w||ch.length||so||era!='current')post('settings',{options:{...(w&&{wheel:w}),challenges:ch,squadOnly:so,era}}).then(onState).catch(()=>{})}}
  catch(e){msg.style.color='var(--red)';msg.textContent=e.message}
  finally{netState()}}
 $('#onCreate').onclick=()=>enterRoom('create');$('#onJoin').onclick=()=>enterRoom('join');
 $('#onCode').addEventListener('keydown',e=>{if(e.key=='Enter')enterRoom('join')});
-function startOnline(st){OL.ver=null;OL.spinSeen=null;OL.phase=null;OL.key='';OL.lastT=-1;OL.chain=Promise.resolve();S.online=true;S.busy=false;S.sel=null;S.cur=null;
+function startOnline(st){$('#resume').hidden=true;$('#gameBack').hidden=$('#gameExit').hidden=true;OL.ver=null;OL.spinSeen=null;OL.phase=null;OL.key='';OL.lastT=-1;OL.chain=Promise.resolve();S.online=true;S.busy=false;S.sel=null;S.cur=null;
  $('#setup').hidden=true;$('#toss').hidden=true;onState(st);olPoll()}
-function leaveLocal(note,keep){$('#editModal').hidden=true;$('#presets').hidden=true;OL.roomWheel=null;fillSetupPreset();$('#endModal').hidden=true;OL.endHide=false;clearTimeout(OL.timer);const id=OL.id;OL.id=null;if(!keep)clearSess();S.online=false;S.done=false;S.busy=false;OL.phase=null;
+function leaveLocal(note,keep){$('#gameBack').hidden=$('#gameExit').hidden=false;$('#editModal').hidden=true;$('#presets').hidden=true;OL.roomWheel=null;fillSetupPreset();$('#endModal').hidden=true;OL.endHide=false;clearTimeout(OL.timer);const id=OL.id;OL.id=null;if(!keep)clearSess();S.online=false;S.done=false;S.busy=false;OL.phase=null;
  $('#game').hidden=true;$('#lobby').hidden=true;$('#toss').hidden=true;$('#setup').hidden=false;$('#spinBtn').hidden=false;$('#autoBtn').hidden=true;$('#gameLeave').hidden=true;setConn('');
  if(keep&&id)$('#onCode').value=id;const m=$('#olmsg');m.style.color='var(--red)';m.textContent=note||'';gate()}
 async function leaveRoom(){const id=OL.id;try{await post('leave')}catch(e){}leaveLocal();if(id)$('#onCode').value=id}
@@ -738,20 +831,16 @@ async function showState(st){if(!OL.id)return;
  const sp=st.spin;
  if(sp){if(OL.spinSeen===null)OL.spinSeen=sp.id;else if(sp.id>OL.spinSeen){OL.spinSeen=sp.id;await animateSpin(sp)}}else if(OL.spinSeen===null)OL.spinSeen=0;
  if(!OL.id)return;syncS(st);
- const key=JSON.stringify([st.phase,st.t,st.cur&&[st.cur.n,st.cur.pos],st.players.map(p=>[p.name,p.formation,p.rr,p.squad,p.wins,p.voted,p.left]),st.order,st.options,st.labs,st.vote]);
+ const key=JSON.stringify([st.phase,st.t,st.cur&&[st.cur.n,st.cur.pos,st.cur.ch],st.players.map(p=>[p.name,p.formation,p.rr,p.squad,p.wins,p.voted,p.left]),st.order,st.options,st.labs,st.vote]);
  if(key!==OL.key){OL.key=key;render()}
  else if(!S.done)autoUI(S.players[who()],who()===S.me);/* presence changed: only the skip button can differ */
  const away=st.players.filter(p=>p.seat!=st.me&&!p.connected&&!p.left).map(p=>p.name),gone=st.players.filter(p=>p.seat!=st.me&&p.left).map(p=>p.name);
  if(!$('#conn').textContent||/^Away:|^Left:|^$/.test($('#conn').textContent))setConn([away.length?'Away: '+away.join(', '):'',gone.length?'Left: '+gone.join(', '):''].filter(Boolean).join('. '))}
-function syncS(st){const o=st.options;S.online=true;S.me=st.me;S.host=st.host;S.src=o.src;S.posOn=o.posOn;S.snake=o.snake;S.toss=o.toss;S.noRepeat=!!o.noRepeat;S.respins=Number.isInteger(o.respins)?o.respins:1;S.rrAny=!!o.rrAny;S.wheel=o.wheel||null;S.vote=st.vote||null;
+function syncS(st){const o=st.options;S.online=true;S.me=st.me;S.host=st.host;S.src=o.src;S.posOn=o.posOn;S.snake=o.snake;S.toss=o.toss;S.noRepeat=!!o.noRepeat;S.squadOnly=!!o.squadOnly;S.era=o.era||'current';S.respins=Number.isInteger(o.respins)?o.respins:1;S.rrAny=!!o.rrAny;S.wheel=o.wheel||null;S.challenges=o.challenges||[];S.vote=st.vote||null;
  S.players=st.players.map(p=>({name:p.name,color:p.color,squad:p.squad,rr:p.rr,f:p.formation,slots:p.slots,rows:mk(p.formation).rows,conn:p.connected,wins:p.wins||0,voted:!!p.voted}));
  S.order=st.order;S.t=st.t;S.done=st.phase=='done';S.cur=st.cur;S.labs=(st.labs||[]).map(n=>({n}));S.busy=false;S.view=0;
  if(S.t!==OL.lastT){S.sel=null;OL.lastT=S.t}}
-function animateSpin(sp){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};
- setWheel(sp.labels);const N=sp.labels.length,a=2*Math.PI/N,st0=ang,target=-Math.PI/2-(sp.index+.5)*a,
-  delta=(((target-st0)%(2*Math.PI))+2*Math.PI)%(2*Math.PI),d=Math.PI*2*(5+Math.floor(Math.random()*3))+delta,dur=reduced()?400:4200,t0=performance.now();
- setTimeout(()=>{ang=st0+d;draw();fin()},dur+400);/* background tabs pause animation frames: never get stuck */
- (function f(now){if(done)return;const p=Math.min(1,(now-t0)/dur);ang=st0+d*(1-Math.pow(1-p,3));draw();if(p<1)requestAnimationFrame(f);else fin()})(t0)})}
+function animateSpin(sp){if(sp.kind=='ch')return chSpin(sp.labels,sp.index);setWheel(sp.labels,sp.kinds);return shuffleTo(sp.index)}
 
 /* actions in the game */
 function autoUI(p,mine){const b=$('#autoBtn');/* only the host, only for a player who is away: skip their turn so the draft can go on */
@@ -772,15 +861,17 @@ function renderLobby(st){const me=st.players[st.me],host=st.host===st.me;
  const sync=(el,v,chk)=>{if(document.activeElement!==el){if(chk)el.checked=v;else el.value=v}};
  sync($('#lobName'),me.name);sync(F,me.formation);
  $('#lobHostNote').hidden=host;const o=st.options;
- sync($('#lobSrc'),o.src);sync($('#lobPos'),o.posOn,1);sync($('#lobToss'),o.toss,1);sync($('#lobSnake'),o.snake,1);sync($('#lobNoRep'),o.noRepeat,1);sync($('#lobRR'),String(Number.isInteger(o.respins)?o.respins:1));sync($('#lobRRAny'),!!o.rrAny,1);OL.roomWheel=o.wheel||null;syncLobPreset(OL.roomWheel);$('#lobWheel').textContent='Wheel: '+wheelInfo(OL.roomWheel);
- for(const id of['lobSrc','lobPreset','lobPresetEdit','lobPos','lobToss','lobSnake','lobNoRep','lobRR','lobRRAny'])$('#'+id).disabled=!host;
+ sync($('#lobSrc'),o.src);sync($('#lobPos'),o.posOn,1);sync($('#lobToss'),o.toss,1);sync($('#lobSnake'),o.snake,1);sync($('#lobNoRep'),o.noRepeat,1);sync($('#lobSquad'),!!o.squadOnly,1);sync($('#lobEra'),o.era||'current');sync($('#lobRR'),String(Number.isInteger(o.respins)?o.respins:1));sync($('#lobRRAny'),!!o.rrAny,1);OL.roomWheel=o.wheel||null;if(document.activeElement!==$('#lobChText')&&!($('#lobChSel').value=='mine'&&!chValue('lobCh').length))chShow('lobCh',o.challenges);syncLobPreset(OL.roomWheel);$('#lobWheel').textContent='Wheel: '+wheelInfo(OL.roomWheel,o.src);
+ for(const id of['lobSrc','lobPreset','lobPresetEdit','lobPos','lobToss','lobSnake','lobNoRep','lobSquad','lobEra','lobRR','lobRRAny','lobChSel','lobChText'])$('#'+id).disabled=!host;
  const b=$('#lobStart');b.hidden=false;b.disabled=!host||st.players.length<2;
  b.textContent=!host?'Waiting for the host to start...':st.players.length<2?'Waiting for another player...':'Start the draft ('+st.players.length+' players)'}
 $('#lobPlayers').onclick=async e=>{const k=e.target.closest('button[data-k]');if(k)try{await onState(await post('kick',{seat:+k.dataset.k}))}catch(x){olErr(x)}};
 const setOpt=async b=>{try{await onState(await post('settings',b))}catch(e){olErr(e);$('#lobPreset').blur();syncLobPreset(OL.roomWheel)}};
 $('#lobName').onchange=()=>setOpt({name:$('#lobName').value});$('#lobForm').onchange=()=>setOpt({formation:$('#lobForm').value});
-const lobOpts=w=>({src:$('#lobSrc').value,posOn:$('#lobPos').checked,toss:$('#lobToss').checked,snake:$('#lobSnake').checked,noRepeat:$('#lobNoRep').checked,respins:+$('#lobRR').value,rrAny:$('#lobRRAny').checked,wheel:w===undefined?wheelOf($('#lobPreset').value):w});
-for(const id of['lobSrc','lobPreset','lobPos','lobToss','lobSnake','lobNoRep','lobRR','lobRRAny'])$('#'+id).onchange=()=>setOpt({options:lobOpts()});
+const fit=w=>usable(w,$('#lobSrc').value)?w:null;
+const lobOpts=w=>({src:$('#lobSrc').value,posOn:$('#lobPos').checked,toss:$('#lobToss').checked,snake:$('#lobSnake').checked,noRepeat:$('#lobNoRep').checked,squadOnly:$('#lobSquad').checked,era:$('#lobEra').value,respins:+$('#lobRR').value,rrAny:$('#lobRRAny').checked,challenges:chValue('lobCh'),wheel:fit(w===undefined?wheelOf($('#lobPreset').value):w)});
+for(const id of['lobSrc','lobPreset','lobPos','lobToss','lobSnake','lobNoRep','lobSquad','lobEra','lobRR','lobRRAny','lobChText'])$('#'+id).onchange=()=>setOpt({options:lobOpts()});
+$('#lobChSel').addEventListener('change',()=>setOpt({options:lobOpts()}));
 $('#lobStart').onclick=async()=>{$('#lobMsg').textContent='';try{await onState(await post('start'))}catch(e){olErr(e)}};
 async function copy(t,ok){let done=false;
  try{await navigator.clipboard.writeText(t);done=true}

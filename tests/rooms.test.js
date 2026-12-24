@@ -764,3 +764,49 @@ test('vote: the host can close voting early; a leaver does not block it', async 
   st = await d.m.get(rid2, toks2[0]);
   assert.deepEqual(st.vote.result.winners, [1]);
 });
+
+test('challenge wheel: each pick needs a challenge spin before a player can be chosen', async () => {
+  const ctx = setup();
+  const [rid, toks] = await ctx.room(2, { toss: false, challenges: ['Left-footed', 'Retired', 'Retired'] });
+  await ctx.m.start(rid, toks[0]);
+  let v = await ctx.m.spin(rid, toks[0]);
+  assert.equal(v.cur.ch, undefined);
+  await assert.rejects(() => ctx.m.pick(rid, toks[0], 0, 'Someone'), /Spin first/);
+  v = await ctx.m.spin(rid, toks[0]);
+  assert.equal(v.spin.kind, 'ch');
+  assert.ok(['Left-footed', 'Retired'].includes(v.cur.ch));
+});
+
+test('a player already drafted cannot be drafted again by dropping the accent', async () => {
+  const ctx = setup();
+  const [rid, toks] = await ctx.room(2, { toss: false });
+  await ctx.m.start(rid, toks[0]);
+  await ctx.m.spin(rid, toks[0]);
+  await ctx.m.pick(rid, toks[0], 0, 'Julián Álvarez');
+  await assert.rejects(() => ctx.m.pick(rid, toks[1], 0, 'julian alvarez'), /already drafted/);
+});
+
+test('re-spin changes the team but keeps the challenge', async () => {
+  const ctx = setup();
+  const [rid, toks] = await ctx.room(2, { toss: false, challenges: ['Left-footed', 'Retired'] });
+  await ctx.m.start(rid, toks[0]);
+  await ctx.m.spin(rid, toks[0]);
+  const first = (await ctx.m.spin(rid, toks[0])).cur.ch;
+  await ctx.m.reroll(rid, toks[0]);
+  const v = await ctx.m.spin(rid, toks[0]);
+  assert.equal(v.spin.kind, 'club');
+  assert.equal(v.cur.ch, first);
+});
+
+test('squad players only: the name must be on the list of the team that was spun', async () => {
+  const ctx = setup();
+  const squads = require('../public/players.json');
+  const [rid, toks] = await ctx.room(2, { toss: false, squadOnly: true, wheel: { name: 'Two', clubs: ['Arsenal', 'PSG'], nations: [] } });
+  await ctx.m.start(rid, toks[0]);
+  const { cur } = await ctx.m.spin(rid, toks[0]);
+  const list = (squads[cur.k === 'club' ? 'club' : 'country'] || {})[cur.n] || [];
+  assert.ok(list.length >= 11, `no list for ${cur.n}`);
+  await assert.rejects(() => ctx.m.pick(rid, toks[0], 0, 'Nobody At All'), /from the .+ list/);
+  const v = await ctx.m.pick(rid, toks[0], 0, list[0][0].toLowerCase());
+  assert.equal(v.players[0].squad[0], list[0][0]);
+});
