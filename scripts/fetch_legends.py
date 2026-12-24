@@ -15,12 +15,12 @@ NATIONS = ['Brazil', 'Argentina', 'France', 'England', 'Spain', 'Portugal', 'Ger
 MIN_EDITIONS = 40   # Wikipedia language editions: raise for only the biggest names
 
 QUERY = """
-SELECT ?playerLabel ?positionLabel ?links WHERE {
+SELECT DISTINCT ?playerLabel ?positionLabel ?links WHERE {
   ?page schema:about ?team ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name "%s"@en .
-  ?player wdt:P54 ?team ; wdt:P106 wd:Q937857 ; wdt:P21 wd:Q6581097 ; wikibase:sitelinks ?links .
+  ?player p:P54/ps:P54 ?team ; wdt:P106 wd:Q937857 ; wdt:P21 wd:Q6581097 ; wikibase:sitelinks ?links .
   FILTER(?links >= %d)
   OPTIONAL { ?player wdt:P413 ?position }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }
 }"""
 
 teams = [('club', k, v) for k, v in CLUBS.items()] + [('country', c, f'{c} national football team') for c in NATIONS]

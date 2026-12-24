@@ -1,6 +1,6 @@
 """scripts/data/*.csv -> public/players.json and public/legends.json (what the game reads).
    Stops without writing if the new squads look broken; --force overrides."""
-import json, re, sys
+import json, re, sys, unicodedata
 from pathlib import Path
 import pandas as pd
 
@@ -34,15 +34,35 @@ def rows(frame):
 current = {'club': {c: rows(squads[squads['club'] == c]) for c in CLUBS},
            'country': {c: rows(g) for c, g in squads[squads['country'] != ''].groupby('country')}}
 
+# Stars the first legends.csv missed. Only used where the fetched file has no such player.
+EXTRA = {'Lionel Messi': ('forward', ['Barcelona', 'PSG'], 'Argentina'),
+         'Cristiano Ronaldo': ('forward', ['Man United', 'Real Madrid', 'Juventus'], 'Portugal'),
+         'Neymar': ('forward', ['Barcelona', 'PSG'], 'Brazil')}
+
 legends = {'club': {}, 'country': {}}
 frame = read('legends.csv')
+have = set(zip(frame['team'], frame['player']))
+extra = [{'kind': kind, 'team': team, 'player': name, 'position': pos, 'editions': 185}
+         for name, (pos, clubs, nation) in EXTRA.items()
+         for kind, team in [('club', c) for c in clubs] + [('country', nation)] if (team, name) not in have]
+if extra:
+    frame = pd.concat([frame, pd.DataFrame(extra)], ignore_index=True)
 frame = frame[~frame['player'].str.match(r'^Q\d+$')]     # entries with no English name
 for (kind, team), g in frame.groupby(['kind', 'team']):
     g = g.sort_values('editions', ascending=False)        # best known first
     legends[kind][team] = [[r.player] + [p.strip().capitalize() for p in r.position.split(';') if p.strip()]
                            for r in g.itertuples()]
 
-for name, data in (('players.json', current), ('legends.json', legends)):
+# Budget draft prices, 3 to 25, from fame (Wikipedia language editions). Unknown or lesser-known players cost 3.
+def key(s):
+    return ''.join(c for c in unicodedata.normalize('NFD', s) if not unicodedata.combining(c)).lower()
+
+prices = {}
+for r in frame.itertuples():
+    price = min(25, 3 + round(22 * (max(r.editions - 40, 0) / 130) ** 1.1))
+    prices[key(r.player)] = max(price, prices.get(key(r.player), 3))
+
+for name, data in (('players.json', current), ('legends.json', legends), ('prices.json', prices)):
     (PUBLIC / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 sw = PUBLIC / 'sw.js'   # new cache version, so installed copies fetch the new lists

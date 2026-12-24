@@ -1,0 +1,51 @@
+name: Update player data
+
+on:
+  push:
+    branches: [main, master]
+    paths: ['.github/workflows/update-data.yml', 'scripts/*.py']   # runs once when first pushed
+  schedule:
+    - cron: '0 6 10 2,9 *'      # 10 February and 10 September, after each window
+  workflow_dispatch:            # or press "Run workflow" in the Actions tab
+
+permissions:
+  contents: write
+
+concurrency: update-player-data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r scripts/requirements.txt
+      - name: Fetch all-time players
+        id: legends
+        continue-on-error: true
+        run: python scripts/fetch_legends.py
+      - name: Fetch current squads
+        id: squads
+        continue-on-error: true
+        run: python scripts/fetch_squads.py
+      - name: Rebuild the game's data
+        if: steps.legends.outcome == 'success' || steps.squads.outcome == 'success'
+        run: |
+          python scripts/build_game_data.py
+          npm test
+      - name: Save the changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public scripts/data
+          git diff --cached --quiet || (git commit -m "Update player data" && git push)
+      - name: Report a failed fetch
+        if: steps.legends.outcome == 'failure' || steps.squads.outcome == 'failure'
+        run: |
+          echo "A fetch step failed. Open its log above."
+          exit 1

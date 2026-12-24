@@ -353,6 +353,11 @@ input,select{background:#0a0e14}
  <label class="chk"><input type="checkbox" id="tossOn" checked><span class="ct"><b>Toss for first pick</b><small>A coin flip for 2 players, a wheel for more.</small></span></label>
  <label class="chk"><input type="checkbox" id="snake" checked><span class="ct"><b>Snake order</b><small>The pick order reverses every round.</small></span></label>
  <label class="chk"><input type="checkbox" id="noRepOn"><span class="ct"><b>No repeat in a row</b><small>The club or country just spun is left off the next wheel.</small></span></label>
+ <label for="budgetSel">Draft mode</label>
+ <select id="budgetSel"><option value="0">Classic (no budget)</option><option value="80">Budget: 80 (tight)</option><option value="100">Budget: 100</option><option value="140">Budget: 140 (rich)</option></select>
+ <label class="chk"><input type="checkbox" id="aiOn"><span class="ct"><b>Play against the computer</b><small>The last player in your list is controlled by the computer. Single device only.</small></span></label>
+ <select id="aiLevel" aria-label="Computer level"><option value="easy">Computer: easy</option><option value="hard">Computer: hard</option></select>
+ <details><summary>How the computer decides</summary><p class="hint">It scores every player it can pick: fame (the Budget price) times position fit (1 for main position, 0.8 for second, 0.25 otherwise). With a budget, expensive picks lose points so money lasts. Hard takes the top score; easy picks randomly from the top ten. It is a scoring rule, not a trained model, and it ignores challenges.</p></details>
  <label for="eraSel">Player pool</label>
  <select id="eraSel"><option value="current">Current squads</option><option value="legends">Legends (all-time)</option><option value="both">Both</option></select>
    <label class="chk"><input type="checkbox" id="squadOn"><span class="ct"><b>Squad players only</b><small>Picks must come from the team’s list, where there is one. Lists may have gaps.</small></span></label>
@@ -393,6 +398,8 @@ input,select{background:#0a0e14}
   <label class="chk"><input type="checkbox" id="lobToss"><span class="ct"><b>Random first pick</b><small>A random player picks first.</small></span></label>
   <label class="chk"><input type="checkbox" id="lobSnake"><span class="ct"><b>Snake order</b><small>The pick order reverses every round.</small></span></label>
   <label class="chk"><input type="checkbox" id="lobNoRep"><span class="ct"><b>No repeat in a row</b><small>The club or country just spun is left off the next wheel.</small></span></label>
+ <label for="lobBudget">Draft mode</label>
+ <select id="lobBudget"><option value="0">Classic (no budget)</option><option value="80">Budget: 80 (tight)</option><option value="100">Budget: 100</option><option value="140">Budget: 140 (rich)</option></select>
  <label for="lobEra">Player pool</label>
  <select id="lobEra"><option value="current">Current squads</option><option value="legends">Legends (all-time)</option><option value="both">Both</option></select>
    <label class="chk"><input type="checkbox" id="lobSquad"><span class="ct"><b>Squad players only</b><small>Picks must come from the team’s list, where there is one. Lists may have gaps.</small></span></label>
@@ -441,6 +448,7 @@ input,select{background:#0a0e14}
    <div id="reel" aria-hidden="true"><div id="reelArt"></div><div id="reelName"></div></div>
    <div id="chArea" hidden><div class="wrap"><div class="ptr"></div><canvas id="chWheel" width="460" height="460" aria-hidden="true"></canvas></div><ol id="chList"></ol></div>
    <div id="res" aria-live="polite"></div>
+   <p id="aiMsg" class="hint" aria-live="polite"></p>
    <button class="go" id="spinBtn" style="margin-top:0"></button>
    <button class="alt" id="autoBtn" hidden></button>
    <button class="alt" id="voteBtn" hidden>Vote and scoreboard</button>
@@ -610,7 +618,7 @@ $('#resume').onclick=()=>{$('#setup').hidden=true;$('#game').hidden=false;render
 
 $('#start').onclick=()=>{const paused=!$('#resume').hidden,old=S;S={...S};const keep=msg=>{S=old;$('#setMsg').textContent=msg};
  S.respins=+$('#rrN').value;S.rrAny=$('#rrAnyOn').checked;S.players=[...document.querySelectorAll('#names input')].map((e,i)=>({name:e.value.trim()||'Player '+(i+1),color:PAL[i],squad:Array(11).fill(null),rr:S.respins,...mk(document.querySelectorAll('#names .pf')[i].value)}));
- S.src=$('#src').value;S.posOn=$('#posOn').checked;S.snake=$('#snake').checked;S.used=[];S.last=null;S.noRepeat=$('#noRepOn').checked;S.squadOnly=$('#squadOn').checked;S.era=$('#eraSel').value;S.wheel=wheelOf($('#preset').value);S.challenges=chValue('ch');if($('#chSel').value=='mine'&&!S.challenges.length)return keep('Write at least 2 challenges, one per line.');$('#setMsg').textContent='';if(pool().length<2)return keep('The wheel needs at least 2 teams. Choose a bigger preset or another wheel type.');if(S.noRepeat&&pool().length<3)return keep('"No repeat in a row" needs at least 3 teams on the wheel.');S.t=0;S.heldCh=null;S.cur=null;S.sel=null;S.done=false;S.busy=false;
+ S.src=$('#src').value;S.posOn=$('#posOn').checked;S.snake=$('#snake').checked;S.used=[];S.last=null;S.noRepeat=$('#noRepOn').checked;S.squadOnly=$('#squadOn').checked;S.era=$('#eraSel').value;S.budget=+$('#budgetSel').value;$('#aiMsg').textContent='';if($('#aiOn').checked){const q=S.players[S.players.length-1];q.ai=$('#aiLevel').value;q.name='Computer'}S.wheel=wheelOf($('#preset').value);S.challenges=chValue('ch');if($('#chSel').value=='mine'&&!S.challenges.length)return keep('Write at least 2 challenges, one per line.');$('#setMsg').textContent='';if(pool().length<2)return keep('The wheel needs at least 2 teams. Choose a bigger preset or another wheel type.');if(S.noRepeat&&pool().length<3)return keep('"No repeat in a row" needs at least 3 teams on the wheel.');S.t=0;S.heldCh=null;S.cur=null;S.sel=null;S.done=false;S.busy=false;
  if(paused){if(!confirm('Start a new match? The one you paused will be lost.'))return keep('');$('#resume').hidden=true}
  S.order=S.players.map((_,i)=>i);if($('#tossOn').checked)openToss();else begin()};
 function begin(){$('#setup').hidden=true;$('#toss').hidden=true;$('#game').hidden=false;newLabels();S.view=who();render()}
@@ -635,7 +643,7 @@ $('#voteBox').addEventListener('click',async e=>{const b=e.target.closest('[data
 $('#voteBtn').onclick=()=>{OL.endHide=false;endUI()};
 /* fix a typo in a pick */
 let ED=null;
-function openEdit(pi,i){if(S.squadOnly)return;const q=S.players[pi];if(!q||!q.squad[i])return;ED={pi,i};$('#edName').value=q.squad[i];$('#edMsg').textContent='';$('#editModal').hidden=false;$('#edName').focus();$('#edName').select()}
+function openEdit(pi,i){if(S.squadOnly||S.budget)return;const q=S.players[pi];if(!q||!q.squad[i])return;ED={pi,i};$('#edName').value=q.squad[i];$('#edMsg').textContent='';$('#editModal').hidden=false;$('#edName').focus();$('#edName').select()}
 function closeEdit(){$('#editModal').hidden=true;ED=null}
 async function saveEdit(){if(!ED)return;const nm=$('#edName').value.replace(/\s+/g,' ').trim(),q=S.players[ED.pi],old=q.squad[ED.i];
  if(!nm){$('#edMsg').textContent='Type the name first.';return}
@@ -645,7 +653,8 @@ async function saveEdit(){if(!ED)return;const nm=$('#edName').value.replace(/\s+
 $('#edSave').onclick=saveEdit;$('#edCancel').onclick=closeEdit;
 $('#edName').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();saveEdit()}else if(e.key=='Escape')closeEdit()});
 $('#editModal').addEventListener('click',e=>{if(e.target.id=='editModal')closeEdit()});
-function render(){const n=S.players.length;
+function render(){renderGame();aiSchedule()}
+function renderGame(){const n=S.players.length;
  if(S.t>=11*n){S.done=true}
  endUI();
  if(!S.done&&S.posOn&&S.cur&&S.cur.pos&&S.sel==null){const q=S.players[who()],j=q.squad.findIndex((v,i)=>!v&&q.slots[i]==S.cur.pos);S.sel=j<0?null:j}
@@ -655,7 +664,7 @@ function render(){const n=S.players.length;
   $('#spinBtn').textContent=S.online?'Leave room':'New draft';$('#spinBtn').disabled=false;$('#spinBtn').hidden=false;autoUI(null,false);
   if(S.online){const b=$('#autoBtn');b.hidden=false;b.textContent='New game';b.disabled=S.busy}return}
  const r=Math.floor(S.t/n)+1,c=S.cur,chOn=(S.challenges||[]).length>1,ready0=c&&(!S.posOn||c.pos)&&(!chOn||c.ch),mine=!S.online||who()===S.me,ready=ready0&&mine;
- $('#bar').innerHTML=`<span style="color:${p.color}">${esc(p.name)}</span>${S.online&&mine?' (you)':''} is on the clock<small>Round ${r} of 11. Pick ${S.t%n+1} of ${n} from this spin.${S.online?' Room '+esc(OL.id)+'.'+(S.t==0&&S.toss?' '+esc(S.players[S.order[0]].name)+' won the toss.':''):''}</small>`;
+ $('#bar').innerHTML=`<span style="color:${p.color}">${esc(p.name)}</span>${S.online&&mine?' (you)':''} is on the clock<small>Round ${r} of 11. Pick ${S.t%n+1} of ${n} from this spin.${S.budget?' Money left: '+S.players.map(q=>esc(q.name)+' '+moneyLeft(q)).join(', ')+'.':''}${S.online?' Room '+esc(OL.id)+'.'+(S.t==0&&S.toss?' '+esc(S.players[S.order[0]].name)+' won the toss.':''):''}</small>`;
  if(!c){setWheel(S.labs.map(x=>x.n),S.labs.map(x=>x.k));showTile('')}else if($('#reelArt').textContent!==c.pos){showTile(c.n,true,c.k);$('#reelName').textContent=''}
  $('#res').innerHTML=c?`<b>${esc(c.n)}</b><span>${c.k=='club'?'Club':'Country'}${c.pos?(mine?'. You need a ':'. '+esc(p.name)+' needs a ')+c.pos+'.':''}</span>`:`<span>${mine?'Spin to find out which club or country you draft from.':'Waiting for '+esc(p.name)+' to spin the wheel.'}</span>`;
  $('#chArea').hidden=!chOn||!c||(S.posOn&&!c.pos);if(chOn)chDraw(S.challenges,c&&c.ch?S.challenges.indexOf(c.ch):-1);
@@ -668,6 +677,23 @@ function render(){const n=S.players.length;
   const types=S.posOn?[c.pos]:open(p);$('#slot').innerHTML=types.map(t=>`<option>${t}</option>`).join('');
   $('#pn').value='';$('#msg').textContent='';plist(list,p,c);
   const rrOk=S.rrAny||S.t%n==0;$('#reroll').hidden=!(S.respins>0);$('#reroll').textContent=p.rr<1?'No re-spins left':!rrOk?'Re-spin (first pick of a round only)':`Re-spin (${p.rr} left)`;$('#reroll').disabled=p.rr<1||!rrOk}}
+
+/* computer opponent: takes its own turns on this device. A scoring rule over fame and position fit. */
+let aiTimer=0;
+function aiSchedule(){clearTimeout(aiTimer);if(S.online||S.done||$('#game').hidden||!S.players[who()].ai)return;
+ $('#spinBtn').hidden=true;$('#pick').hidden=true;aiTimer=setTimeout(aiStep,900)}
+function aiChoose(p){const c=S.cur,open_=p.squad.map((v,i)=>v?null:i).filter(i=>i!=null),slots=S.sel!=null?[S.sel]:open_;
+ const taken=new Set(S.players.flatMap(q=>q.squad).filter(Boolean).map(plain)),target=S.budget?moneyLeft(p)/open_.length:0,all=[];
+ for(const x of squadOf(c)){if(taken.has(plain(x[0])))continue;const cost=priceOf(x[0]);if(S.budget&&cost>maxSpend(p))continue;
+  for(const i of slots){const t=p.slots[i],fit=fits([x[0],x[1]],t)?1:fits(x,t)?.8:.25;all.push({name:x[0],slot:i,cost,fit,score:cost*fit-(S.budget?.6*Math.max(0,cost-1.5*target):0)})}}
+ if(!all.length)return{name:`${c.n} squad player ${S.t+1}`,slot:slots[0]};
+ all.sort((a,b)=>b.score-a.score||Math.random()-.5);
+ return all[p.ai=='hard'?0:Math.floor(Math.random()*Math.min(10,all.length))]}
+function aiStep(){if(S.online||S.done||$('#game').hidden||!S.players[who()].ai)return;if(S.busy)return aiSchedule();
+ const p=S.players[who()],c=S.cur,ready=c&&(!S.posOn||c.pos)&&(!((S.challenges||[]).length>1)||c.ch);
+ if(!ready)return $('#spinBtn').onclick();
+ const m=aiChoose(p),team=c.n,slot=p.slots[m.slot];S.sel=m.slot;place(m.name);
+ $('#aiMsg').textContent=`${p.name} picked ${m.name} (${team}) for ${slot}`+(m.fit?`: fame ${m.cost}, position fit ${Math.round(m.fit*100)}%.`:'.')}
 
 $('#spinBtn').onclick=async()=>{
  if(S.online){if(S.done)return leaveRoom();return olSpin()}
@@ -730,29 +756,35 @@ function squadOf(c){const k=c.k=='club'?'club':'country',era=S.era||'current',no
 function plist(list,p,c){S.pl=[list,p,c];const t=S.sel!=null?p.slots[S.sel]:null;
  if(!t){$('#plist').innerHTML=`<p class="hint">Tap an empty position on your pitch, then pick a ${esc(c.n)} player.</p>`;return}
  const all=squadOf(c);
- $('#plist').innerHTML=`<p class="hint">${all.length?`Choose a player from ${esc(c.n)} for your ${t} spot${strictList(c)?'.':', or type another name.'}`:`Type the name of any ${esc(c.n)} player for your ${t} spot.`}</p><div id="prev"></div><div id="squad"></div>`;prev()}
+ $('#plist').innerHTML=`<p class="hint">${all.length?`Choose a player from ${esc(c.n)} for your ${t} spot${strictList(c)?'.':', or type another name.'}${S.budget?` You can spend up to ${maxSpend(p)}.`:''}`:`Type the name of any ${esc(c.n)} player for your ${t} spot.`}</p><div id="prev"></div><div id="squad"></div>`;prev()}
 function squadList(){const box=$('#squad');if(!box||!S.pl)return;const[,p,c]=S.pl,t=S.sel!=null?p.slots[S.sel]:null,typed=$('#pn').value.trim(),all=squadOf(c);
  const exact=all.some(x=>x[0]==typed),q=exact?'':plain(typed),taken=new Set(S.players.flatMap(s=>s.squad).filter(Boolean).map(plain));
  const found=all.filter(x=>plain(x[0]).includes(q));
- const btn=x=>`<button type="button" class="pl${x[0]==typed?' sel':''}" data-name="${esc(x[0])}"${taken.has(plain(x[0]))?' disabled':''}><span>${esc(x[0])}</span><em>${esc(x[1])}</em></button>`;
+ const btn=x=>`<button type="button" class="pl${x[0]==typed?' sel':''}" data-name="${esc(x[0])}"${taken.has(plain(x[0]))||S.budget&&priceOf(x[0])>maxSpend(p)?' disabled':''}><span>${esc(x[0])}</span><em>${esc(x[1]||'')}${S.budget?' · '+priceOf(x[0]):''}</em></button>`;
  const group=(title,l)=>l.length?`<p class="hint">${title}</p>${l.map(btn).join('')}`:'';
  box.innerHTML=group('Fits this position',found.filter(x=>fits(x,t)))+group('Other positions',found.filter(x=>!fits(x,t)))}
 function prev(){const n=$('#pn').value.trim(),e=$('#prev');if(e)e.innerHTML=n?`<div class="pv">${av(n)}<b>${esc(n)}</b></div>`:'';squadList()}
 $('#pn').addEventListener('input',prev);
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b||b.disabled)return;const top=$('#squad').scrollTop;$('#pn').value=b.dataset.name;$('#msg').textContent='';prev();$('#squad').scrollTop=top});
+let PRICES={};
+fetch('/prices.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;PRICES=j;if(S.pl&&!$('#pick').hidden)plist(...S.pl)}).catch(()=>{});
+const priceOf=n=>Object.hasOwn(PRICES,plain(n))?PRICES[plain(n)]:3;
+const moneyLeft=p=>S.budget-p.squad.reduce((t,v)=>t+(v&&v!='Skipped'?priceOf(v):0),0);
+const maxSpend=p=>moneyLeft(p)-3*(p.squad.filter(v=>!v).length-1);
 /* "squad players only": the listed spelling, or null. Teams with no usable list accept any name. */
-const strictList=c=>{if(!S.squadOnly)return null;const l=squadOf(c),taken=new Set(S.players.flatMap(q=>q.squad).filter(Boolean).map(plain));return l.length<11||l.every(x=>taken.has(plain(x[0])))?null:l};
+const strictList=c=>{if(!S.squadOnly&&!S.budget)return null;const l=squadOf(c),taken=new Set(S.players.flatMap(q=>q.squad).filter(Boolean).map(plain));return l.length<11||!l.some(x=>!taken.has(plain(x[0]))&&(!S.budget||priceOf(x[0])<=maxSpend(S.players[who()])))?null:l};
 function place(nm){const p=S.players[who()];nm=nm.trim().replace(/\s+/g,' ');
  if(S.sel==null){$('#msg').textContent='Tap an empty position on your pitch first.';return}
  if(!nm){$('#msg').textContent='Choose a player or type a name.';return}
  if(S.online)return olPick(nm);
  const strict=strictList(S.cur);if(strict){const hit=strict.find(x=>plain(x[0])==plain(nm));if(!hit){$('#msg').textContent=`Choose a name from the ${S.cur.n} list.`;return}nm=hit[0]}
  if(S.players.some(q=>q.squad.some(v=>v&&plain(v)==plain(nm)))){$('#msg').textContent=nm+' is already drafted. Pick someone else.';return}
+ if(S.budget&&priceOf(nm)>maxSpend(p)){$('#msg').textContent=`${nm} costs ${priceOf(nm)}. You can spend ${maxSpend(p)} on this pick.`;return}
  p.squad[S.sel]=nm;S.t++;S.cur=S.t%S.players.length?{n:S.cur.n,k:S.cur.k}:null;S.sel=null;newLabels();S.view=S.t>=11*S.players.length?0:who();render()}
 $('#add').onclick=()=>place($('#pn').value);
 $('#pitch').addEventListener('click',e=>{const ed=e.target.closest('.ed');if(ed){openEdit(+ed.dataset.p,+ed.dataset.i);return}const b=e.target.closest('.sl.open');if(b){S.sel=+b.dataset.i;render()}});
 function drawPitches(){const n=S.players.length;$('#pitch').style.setProperty('--n',n<=3?n:Math.ceil(n/2));$('#pitch').innerHTML=S.players.map(q=>pitch(q)).join('')}
-function slot(p,i){const SLOTS=p.slots,v=p.squad[i];const act=!v&&!S.done&&S.cur&&(!S.posOn||S.cur.pos)&&p===S.players[who()]&&(!S.online||who()===S.me)&&(!S.posOn||SLOTS[i]==S.cur.pos);if(act)return `<button type="button" class="sl open${S.sel==i?' on':''}" data-i="${i}" aria-label="Fill ${SLOTS[i]}"><div class="dot">${SLOTS[i]}</div><span>${S.sel==i?'Selected':'Tap'}</span></button>`;const ed=!S.squadOnly&&v&&v!='Skipped'&&(!S.online||p===S.players[S.me])?`<button type="button" class="ed" data-p="${S.players.indexOf(p)}" data-i="${i}" aria-label="Fix the name ${esc(v)}" title="Fix a typo">✎</button>`:'';return `<div class="sl"><div class="dot ${v?'f':''}" style="${v?'background:'+p.color:''}">${SLOTS[i]}</div><span>${v?esc(v):''}</span>${ed}</div>`}
+function slot(p,i){const SLOTS=p.slots,v=p.squad[i];const act=!v&&!S.done&&S.cur&&(!S.posOn||S.cur.pos)&&p===S.players[who()]&&(!S.online||who()===S.me)&&(!S.posOn||SLOTS[i]==S.cur.pos);if(act)return `<button type="button" class="sl open${S.sel==i?' on':''}" data-i="${i}" aria-label="Fill ${SLOTS[i]}"><div class="dot">${SLOTS[i]}</div><span>${S.sel==i?'Selected':'Tap'}</span></button>`;const ed=!S.squadOnly&&!S.budget&&v&&v!='Skipped'&&(!S.online||p===S.players[S.me])?`<button type="button" class="ed" data-p="${S.players.indexOf(p)}" data-i="${i}" aria-label="Fix the name ${esc(v)}" title="Fix a typo">✎</button>`:'';return `<div class="sl"><div class="dot ${v?'f':''}" style="${v?'background:'+p.color:''}">${SLOTS[i]}</div><span>${v?esc(v):''}</span>${ed}</div>`}
 function pitch(p){const row=a=>`<div class="row">${a.map(i=>slot(p,i)).join('')}</div>`;
  const on=!S.done&&p===S.players[who()];return `<div class="pcol${on?' turn':''}"><div class="phd" style="--c:${p.color}"><b>${esc(p.name)}</b><span>${p.f} (${p.squad.filter(Boolean).length}/11)</span></div><div class="pitch" role="group" aria-label="${esc(p.name)} squad">${p.rows.map(row).join('')}</div></div>`}
 
@@ -794,7 +826,7 @@ async function enterRoom(mode){const name=$('#onName').value.trim(),code=$('#onC
  try{const sv=getSess();
   const j=mode=='create'?await olApi('POST','',{name}):await olApi('POST','/'+encodeURIComponent(code)+'/join',{name,token:sv&&sv.id==code?sv.token:undefined});
   OL.id=j.room;OL.token=j.token;saveSess();msg.textContent='';startOnline(j.state);
-  if(mode=='create'){const w=wheelOf(PSEL),ch=chValue('ch'),so=$('#squadOn').checked,era=$('#eraSel').value;if(w||ch.length||so||era!='current')post('settings',{options:{...(w&&{wheel:w}),challenges:ch,squadOnly:so,era}}).then(onState).catch(()=>{})}}
+  if(mode=='create'){const w=wheelOf(PSEL),ch=chValue('ch'),so=$('#squadOn').checked,era=$('#eraSel').value,budget=+$('#budgetSel').value;if(w||ch.length||so||budget||era!='current')post('settings',{options:{...(w&&{wheel:w}),challenges:ch,squadOnly:so,era,budget}}).then(onState).catch(()=>{})}}
  catch(e){msg.style.color='var(--red)';msg.textContent=e.message}
  finally{netState()}}
 $('#onCreate').onclick=()=>enterRoom('create');$('#onJoin').onclick=()=>enterRoom('join');
@@ -836,7 +868,7 @@ async function showState(st){if(!OL.id)return;
  else if(!S.done)autoUI(S.players[who()],who()===S.me);/* presence changed: only the skip button can differ */
  const away=st.players.filter(p=>p.seat!=st.me&&!p.connected&&!p.left).map(p=>p.name),gone=st.players.filter(p=>p.seat!=st.me&&p.left).map(p=>p.name);
  if(!$('#conn').textContent||/^Away:|^Left:|^$/.test($('#conn').textContent))setConn([away.length?'Away: '+away.join(', '):'',gone.length?'Left: '+gone.join(', '):''].filter(Boolean).join('. '))}
-function syncS(st){const o=st.options;S.online=true;S.me=st.me;S.host=st.host;S.src=o.src;S.posOn=o.posOn;S.snake=o.snake;S.toss=o.toss;S.noRepeat=!!o.noRepeat;S.squadOnly=!!o.squadOnly;S.era=o.era||'current';S.respins=Number.isInteger(o.respins)?o.respins:1;S.rrAny=!!o.rrAny;S.wheel=o.wheel||null;S.challenges=o.challenges||[];S.vote=st.vote||null;
+function syncS(st){const o=st.options;S.online=true;S.me=st.me;S.host=st.host;S.src=o.src;S.posOn=o.posOn;S.snake=o.snake;S.toss=o.toss;S.noRepeat=!!o.noRepeat;S.squadOnly=!!o.squadOnly;S.era=o.era||'current';S.budget=o.budget||0;$('#aiMsg').textContent='';S.respins=Number.isInteger(o.respins)?o.respins:1;S.rrAny=!!o.rrAny;S.wheel=o.wheel||null;S.challenges=o.challenges||[];S.vote=st.vote||null;
  S.players=st.players.map(p=>({name:p.name,color:p.color,squad:p.squad,rr:p.rr,f:p.formation,slots:p.slots,rows:mk(p.formation).rows,conn:p.connected,wins:p.wins||0,voted:!!p.voted}));
  S.order=st.order;S.t=st.t;S.done=st.phase=='done';S.cur=st.cur;S.labs=(st.labs||[]).map(n=>({n}));S.busy=false;S.view=0;
  if(S.t!==OL.lastT){S.sel=null;OL.lastT=S.t}}
@@ -861,16 +893,16 @@ function renderLobby(st){const me=st.players[st.me],host=st.host===st.me;
  const sync=(el,v,chk)=>{if(document.activeElement!==el){if(chk)el.checked=v;else el.value=v}};
  sync($('#lobName'),me.name);sync(F,me.formation);
  $('#lobHostNote').hidden=host;const o=st.options;
- sync($('#lobSrc'),o.src);sync($('#lobPos'),o.posOn,1);sync($('#lobToss'),o.toss,1);sync($('#lobSnake'),o.snake,1);sync($('#lobNoRep'),o.noRepeat,1);sync($('#lobSquad'),!!o.squadOnly,1);sync($('#lobEra'),o.era||'current');sync($('#lobRR'),String(Number.isInteger(o.respins)?o.respins:1));sync($('#lobRRAny'),!!o.rrAny,1);OL.roomWheel=o.wheel||null;if(document.activeElement!==$('#lobChText')&&!($('#lobChSel').value=='mine'&&!chValue('lobCh').length))chShow('lobCh',o.challenges);syncLobPreset(OL.roomWheel);$('#lobWheel').textContent='Wheel: '+wheelInfo(OL.roomWheel,o.src);
- for(const id of['lobSrc','lobPreset','lobPresetEdit','lobPos','lobToss','lobSnake','lobNoRep','lobSquad','lobEra','lobRR','lobRRAny','lobChSel','lobChText'])$('#'+id).disabled=!host;
+ sync($('#lobSrc'),o.src);sync($('#lobPos'),o.posOn,1);sync($('#lobToss'),o.toss,1);sync($('#lobSnake'),o.snake,1);sync($('#lobNoRep'),o.noRepeat,1);sync($('#lobSquad'),!!o.squadOnly,1);sync($('#lobEra'),o.era||'current');sync($('#lobBudget'),String(o.budget||0));sync($('#lobRR'),String(Number.isInteger(o.respins)?o.respins:1));sync($('#lobRRAny'),!!o.rrAny,1);OL.roomWheel=o.wheel||null;if(document.activeElement!==$('#lobChText')&&!($('#lobChSel').value=='mine'&&!chValue('lobCh').length))chShow('lobCh',o.challenges);syncLobPreset(OL.roomWheel);$('#lobWheel').textContent='Wheel: '+wheelInfo(OL.roomWheel,o.src);
+ for(const id of['lobSrc','lobPreset','lobPresetEdit','lobPos','lobToss','lobSnake','lobNoRep','lobSquad','lobEra','lobBudget','lobRR','lobRRAny','lobChSel','lobChText'])$('#'+id).disabled=!host;
  const b=$('#lobStart');b.hidden=false;b.disabled=!host||st.players.length<2;
  b.textContent=!host?'Waiting for the host to start...':st.players.length<2?'Waiting for another player...':'Start the draft ('+st.players.length+' players)'}
 $('#lobPlayers').onclick=async e=>{const k=e.target.closest('button[data-k]');if(k)try{await onState(await post('kick',{seat:+k.dataset.k}))}catch(x){olErr(x)}};
 const setOpt=async b=>{try{await onState(await post('settings',b))}catch(e){olErr(e);$('#lobPreset').blur();syncLobPreset(OL.roomWheel)}};
 $('#lobName').onchange=()=>setOpt({name:$('#lobName').value});$('#lobForm').onchange=()=>setOpt({formation:$('#lobForm').value});
 const fit=w=>usable(w,$('#lobSrc').value)?w:null;
-const lobOpts=w=>({src:$('#lobSrc').value,posOn:$('#lobPos').checked,toss:$('#lobToss').checked,snake:$('#lobSnake').checked,noRepeat:$('#lobNoRep').checked,squadOnly:$('#lobSquad').checked,era:$('#lobEra').value,respins:+$('#lobRR').value,rrAny:$('#lobRRAny').checked,challenges:chValue('lobCh'),wheel:fit(w===undefined?wheelOf($('#lobPreset').value):w)});
-for(const id of['lobSrc','lobPreset','lobPos','lobToss','lobSnake','lobNoRep','lobSquad','lobEra','lobRR','lobRRAny','lobChText'])$('#'+id).onchange=()=>setOpt({options:lobOpts()});
+const lobOpts=w=>({src:$('#lobSrc').value,posOn:$('#lobPos').checked,toss:$('#lobToss').checked,snake:$('#lobSnake').checked,noRepeat:$('#lobNoRep').checked,squadOnly:$('#lobSquad').checked,era:$('#lobEra').value,budget:+$('#lobBudget').value,respins:+$('#lobRR').value,rrAny:$('#lobRRAny').checked,challenges:chValue('lobCh'),wheel:fit(w===undefined?wheelOf($('#lobPreset').value):w)});
+for(const id of['lobSrc','lobPreset','lobPos','lobToss','lobSnake','lobNoRep','lobSquad','lobEra','lobBudget','lobRR','lobRRAny','lobChText'])$('#'+id).onchange=()=>setOpt({options:lobOpts()});
 $('#lobChSel').addEventListener('change',()=>setOpt({options:lobOpts()}));
 $('#lobStart').onclick=async()=>{$('#lobMsg').textContent='';try{await onState(await post('start'))}catch(e){olErr(e)}};
 async function copy(t,ok){let done=false;

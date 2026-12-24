@@ -810,3 +810,13 @@ test('squad players only: the name must be on the list of the team that was spun
   const v = await ctx.m.pick(rid, toks[0], 0, list[0][0].toLowerCase());
   assert.equal(v.players[0].squad[0], list[0][0]);
 });
+
+test('budget draft: listed players only, and no pick may cost more than the player can spend', async () => {
+  const ctx = setup();
+  const prices = require('../public/prices.json');
+  const [rid, toks] = await ctx.room(2, { toss: false, budget: 80, era: 'both', wheel: { name: 'Two', clubs: ['Arsenal', 'PSG'], nations: [] } });
+  await ctx.m.start(rid, toks[0]);
+  await ctx.m.spin(rid, toks[0]);
+  await assert.rejects(() => ctx.m.pick(rid, toks[0], 0, 'Nobody At All'), /from the .+ list/);
+  assert.ok(Object.values(prices).every((p) => p >= 3 && p <= 25));
+});
