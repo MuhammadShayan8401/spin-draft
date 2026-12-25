@@ -31,10 +31,10 @@ club,AC Milan,Paolo Rossi,71,forward
 club,AC Milan,Álvaro Morata,71,forward
 club,AC Milan,Frank Rijkaard,70,defensive midfielder
 club,AC Milan,Klaas-Jan Huntelaar,70,forward
+club,AC Milan,Clarence Seedorf,67,wing half
 club,AC Milan,Filippo Inzaghi,67,forward
 club,AC Milan,Giuseppe Meazza,67,forward
 club,AC Milan,Jens Lehmann,67,goalkeeper
-club,AC Milan,Clarence Seedorf,66,wing half
 club,AC Milan,Gianluigi Donnarumma,66,goalkeeper
 club,AC Milan,Michael Essien,66,midfielder
 club,AC Milan,Alberto Gilardino,65,forward
@@ -1093,9 +1093,9 @@ club,Inter,Edin Džeko,69,forward
 club,Inter,Gabriel Batistuta,69,forward
 club,Inter,Diego Simeone,68,midfielder
 club,Inter,Salvatore Schillaci,68,forward
+club,Inter,Clarence Seedorf,67,wing half
 club,Inter,Giuseppe Meazza,67,forward
 club,Inter,Yūto Nagatomo,67,full-back
-club,Inter,Clarence Seedorf,66,wing half
 club,Inter,Lautaro Martínez,66,forward
 club,Inter,Karl-Heinz Rummenigge,65,forward
 club,Inter,Mauro Icardi,65,forward
@@ -1219,6 +1219,7 @@ club,Inter,Roberto Pereyra,42,wing half
 club,Inter,Curtis Jones,41,midfielder
 club,Inter,Francesco Acerbi,41,centre-back
 club,Inter,Gabriel Barbosa,41,forward
+club,Inter,Matteo Politano,41,forward
 club,Inter,Ricky Álvarez,41,midfielder
 club,Inter,Éder,41,forward
 club,Inter,Carlos Gamarra,40,centre-back; defender
@@ -1227,7 +1228,6 @@ club,Inter,Dani Osvaldo,40,forward
 club,Inter,David Pizarro,40,midfielder
 club,Inter,Enzo Scifo,40,midfielder
 club,Inter,Geoffrey Kondogbia,40,midfielder
-club,Inter,Matteo Politano,40,forward
 club,Inter,Rolando,40,centre-back
 club,Inter,Sejad Salihović,40,midfielder
 club,Inter,Taribo West,40,defender
@@ -2003,12 +2003,12 @@ club,Real Madrid,Javier Hernández,69,forward
 club,Real Madrid,Luis Enrique,69,forward; midfielder
 club,Real Madrid,David Alaba,68,centre-back; full-back; midfielder
 club,Real Madrid,Raúl Albiol,68,defender
+club,Real Madrid,Clarence Seedorf,67,wing half
 club,Real Madrid,Federico Valverde,67,midfielder; right-back
 club,Real Madrid,Gheorghe Hagi,67,midfielder
 club,Real Madrid,Rafael van der Vaart,67,midfielder
 club,Real Madrid,Αrda Güler,67,attacking midfielder
 club,Real Madrid,Antonio Rüdiger,66,centre-back; defender
-club,Real Madrid,Clarence Seedorf,66,wing half
 club,Real Madrid,Davor Šuker,66,forward
 club,Real Madrid,Isco,66,midfielder
 club,Real Madrid,Michael Essien,66,midfielder
@@ -3148,6 +3148,7 @@ country,Italy,Bruno Conti,41,wing half
 country,Italy,Davide Zappacosta,41,defender
 country,Italy,Francesco Acerbi,41,centre-back
 country,Italy,Gianluca Pessotto,41,full-back
+country,Italy,Matteo Politano,41,forward
 country,Italy,Éder,41,forward
 country,Italy,Alfredo Foni,40,defender
 country,Italy,Amauri,40,forward
@@ -3157,7 +3158,6 @@ country,Italy,Davide Calabria,40,full-back
 country,Italy,Gabriel Paletta,40,centre-back; defender
 country,Italy,Giancarlo Antognoni,40,midfielder
 country,Italy,Gianluca Scamacca,40,forward
-country,Italy,Matteo Politano,40,forward
 country,Italy,Pietro Rava,40,defender
 country,Italy,Roberto Bettega,40,forward
 country,Morocco,Achraf Hakimi,74,full-back
@@ -3193,8 +3193,8 @@ country,Netherlands,Frank Rijkaard,70,defensive midfielder
 country,Netherlands,Klaas-Jan Huntelaar,70,forward
 country,Netherlands,Memphis Depay,69,forward; wing half
 country,Netherlands,Ronald Koeman,69,defender; sweeper
+country,Netherlands,Clarence Seedorf,67,wing half
 country,Netherlands,Rafael van der Vaart,67,midfielder
-country,Netherlands,Clarence Seedorf,66,wing half
 country,Netherlands,Dirk Kuyt,66,wing half
 country,Netherlands,Cody Gakpo,62,centre-forward; left winger
 country,Netherlands,Patrick Kluivert,62,forward
@@ -3243,6 +3243,7 @@ country,Netherlands,Joris Mathijsen,45,centre-back; defender
 country,Netherlands,Jurriën Timber,45,defender
 country,Netherlands,Pieter Huistra,45,forward
 country,Netherlands,Boudewijn Zenden,44,wing half
+country,Netherlands,Bruno Martins Indi,44,centre-back
 country,Netherlands,Eljero Elia,44,wing half
 country,Netherlands,Jeremie Frimpong,44,full-back
 country,Netherlands,Kevin Strootman,44,midfielder
@@ -3250,7 +3251,6 @@ country,Netherlands,Leroy Fer,44,midfielder
 country,Netherlands,Michel Vorm,44,goalkeeper
 country,Netherlands,Ronald de Boer,44,midfielder
 country,Netherlands,Teun Koopmeiners,44,midfielder
-country,Netherlands,Bruno Martins Indi,43,centre-back
 country,Netherlands,Edson Braafheid,43,defender; full-back
 country,Netherlands,Jonathan de Guzmán,43,midfielder
 country,Netherlands,Jordi Cruyff,43,forward; midfielder
