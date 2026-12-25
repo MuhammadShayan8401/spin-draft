@@ -16,6 +16,8 @@ def read(name):
 squads = read('players.csv')
 squads['club'] = squads['club'].replace('Atletico', 'Atlético')
 squads = squads[~squads['player'].isin(NOT_CURRENT)].copy()
+left_out = squads['club'].str.contains(r'Nassr|Inter Miami', case=False)   # players at clubs we exclude
+squads = squads[~left_out].copy()
 
 old_file = PUBLIC / 'players.json'
 if old_file.exists():   # keep a nationality we already knew if the new run has none
