@@ -1,9 +1,6 @@
 name: Update player data
 
 on:
-  push:
-    branches: [main, master]
-    paths: ['.github/workflows/update-data.yml', 'scripts/*.py']   # runs once when first pushed
   schedule:
     - cron: '0 6 10 2,9 *'      # 10 February and 10 September, after each window
   workflow_dispatch:            # or press "Run workflow" in the Actions tab

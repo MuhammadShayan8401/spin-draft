@@ -80,3 +80,12 @@ test('page: rooms are disabled offline, install + service worker wired up', () =
   assert.match(html, /You are offline\. Online rooms need an internet connection/);
   assert.match(html, /beforeinstallprompt/);
 });
+
+test('service worker: player lists come from the network when online, from the cache when offline', async () => {
+  const sw = loadSW(), url = 'https://app.example/players.json';
+  await sw.call(url);
+  await sw.call(url);
+  assert.equal(sw.fetched.filter((p) => p === '/players.json').length, 2);
+  sw.net.online = false;
+  assert.equal((await sw.call(url)).body, 'net:/players.json');
+});

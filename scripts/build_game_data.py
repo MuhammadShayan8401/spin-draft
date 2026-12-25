@@ -49,7 +49,7 @@ extra = [{'kind': kind, 'team': team, 'player': name, 'position': pos, 'editions
          for kind, team in [('club', c) for c in clubs] + [('country', nation)] if (team, name) not in have]
 if extra:
     frame = pd.concat([frame, pd.DataFrame(extra)], ignore_index=True)
-frame = frame[~frame['player'].str.match(r'^Q\d+$')]     # entries with no English name
+frame = frame[~frame['player'].str.match(r'^Q\d+$') & ~frame['player'].isin(['Jason Statham', 'Julio Iglesias'])]     # entries with no English name
 for (kind, team), g in frame.groupby(['kind', 'team']):
     g = g.sort_values('editions', ascending=False)        # best known first
     legends[kind][team] = [[r.player] + [p.strip().capitalize() for p in r.position.split(';') if p.strip()]
@@ -64,10 +64,51 @@ for r in frame.itertuples():
     price = min(25, 3 + round(22 * (max(r.editions - 40, 0) / 130) ** 1.1))
     prices[key(r.player)] = max(price, prices.get(key(r.player), 3))
 
-for name, data in (('players.json', current), ('legends.json', legends), ('prices.json', prices)):
+# Exact positions for every listed name -> {name: [main slots, second slots]}.
+# Order of trust: positions.csv (checked by hand), then the current squad page, then the legends file.
+EXACT = [('goalkeeper', ['GK']), ('left[- ](wing[- ])?back', ['LB']), ('right[- ](wing[- ])?back', ['RB']),
+         ('cent(re|er|ral)[- ]?(back|half|defender)|sweeper', ['CB']),
+         ('defensive midfield|wing half', ['CDM']), ('attacking midfield|playmaker', ['CAM']),
+         ('central[- ]midfield', ['CM']), ('left midfield', ['LM']), ('right midfield', ['RM']), ('wide midfield', ['LM', 'RM']),
+         ('left wing', ['LW', 'LM']), ('right wing', ['RW', 'RM']), ('wing', ['LW', 'RW']), ('second striker', ['ST', 'CAM']),
+         ('striker|cent(re|er)[- ]forward', ['ST'])]
+BROAD = {'forward': ['ST'], 'midfielder': ['CM'], 'defender': ['CB'],
+         'full-back': ['LB', 'RB'], 'wing-back': ['LB', 'RB']}   # vague labels count only if nothing exact
+
+def slots(label):
+    text = label.strip().lower()
+    return next((codes for pattern, codes in EXACT if re.search(pattern, text)), [])
+
+def uniq(items):
+    return list(dict.fromkeys(items))
+
+listed = {}
+for data in (current, legends):
+    for teams in data.values():
+        for squad in teams.values():
+            for row in squad:
+                listed.setdefault(key(row[0]), [[], []])[0 if data is current else 1].append(row[1:])
+
+checked = {key(r.name_): (r.main.split(';'), [s for s in r.second.split(';') if s])
+           for r in read('positions.csv').rename(columns={'name': 'name_'}).itertuples()}
+positions = {}
+for name, (now, past) in listed.items():
+    if name in checked:
+        positions[name] = list(checked[name])
+        continue
+    if now:                                    # squad pages list the main position first
+        labels = now[0]
+        main = slots(labels[0]) or BROAD.get(labels[0].lower(), []) if labels and labels[0] else []
+        second = uniq(c for x in labels[1:] for c in slots(x) or BROAD.get(x.lower(), []))
+    else:                                      # legends labels have no order: exact ones are main
+        labels = uniq(x for row in past for x in row)
+        main = uniq(c for x in labels for c in slots(x))
+        second = uniq(c for x in labels for c in BROAD.get(x.lower(), []))
+        if not main:
+            main, second = second, []
+    positions[name] = [main, [c for c in second if c not in main]]
+
+for name, data in (('players.json', current), ('legends.json', legends), ('prices.json', prices), ('positions.json', positions)):
     (PUBLIC / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
-sw = PUBLIC / 'sw.js'   # new cache version, so installed copies fetch the new lists
-sw.write_text(re.sub(r"(VERSION = 'v)(\d+)", lambda m: m.group(1) + str(int(m.group(2)) + 1),
-                     sw.read_text(encoding='utf-8'), count=1), encoding='utf-8')
 print(f'Written: {len(squads)} current players, {len(frame)} legend entries. Commit and push to publish.')

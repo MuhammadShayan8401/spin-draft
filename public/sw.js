@@ -2,9 +2,9 @@
    - the game page and icons are cached on first visit and refreshed whenever you are online
    - /api/rooms is never cached: online rooms need a connection and the page says so
    Bump VERSION when you change this file's caching rules or the PRECACHE list. */
-const VERSION = 'v23';
+const VERSION = 'v25';
 const SHELL = `spin-shell-${VERSION}`, FONTS = `spin-fonts-${VERSION}`;
-const PRECACHE = ['/', '/players.json', '/legends.json', '/prices.json', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png', '/badges/real-madrid.png', '/badges/barcelona.png', '/badges/man-city.png', '/badges/liverpool.png', '/badges/arsenal.png', '/badges/bayern.png', '/badges/psg.png', '/badges/inter.png', '/badges/juventus.png', '/badges/chelsea.png', '/badges/man-united.png', '/badges/atletico.png', '/badges/ac-milan.png', '/badges/dortmund.png', '/flags/br.svg', '/flags/ar.svg', '/flags/fr.svg', '/flags/gb-eng.svg', '/flags/es.svg', '/flags/pt.svg', '/flags/de.svg', '/flags/nl.svg', '/flags/it.svg', '/flags/be.svg', '/flags/hr.svg', '/flags/ma.svg'];
+const PRECACHE = ['/', '/players.json', '/legends.json', '/prices.json', '/positions.json', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png', '/badges/real-madrid.png', '/badges/barcelona.png', '/badges/man-city.png', '/badges/liverpool.png', '/badges/arsenal.png', '/badges/bayern.png', '/badges/psg.png', '/badges/inter.png', '/badges/juventus.png', '/badges/chelsea.png', '/badges/man-united.png', '/badges/atletico.png', '/badges/ac-milan.png', '/badges/dortmund.png', '/flags/br.svg', '/flags/ar.svg', '/flags/fr.svg', '/flags/gb-eng.svg', '/flags/es.svg', '/flags/pt.svg', '/flags/de.svg', '/flags/nl.svg', '/flags/it.svg', '/flags/be.svg', '/flags/hr.svg', '/flags/ma.svg'];
 const NETWORK_TIMEOUT_MS = 3500;
 
 self.addEventListener('install', (e) => {
@@ -48,6 +48,19 @@ async function networkFirst(e) {
   }
 }
 
+/* player data changes without a VERSION bump: ask the network first, use the cached copy when offline or slow */
+async function freshData(e) {
+  const cache = await caches.open(SHELL);
+  try {
+    const res = await Promise.race([
+      fetch(e.request),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), NETWORK_TIMEOUT_MS)),
+    ]);
+    if (res.ok) { e.waitUntil(cache.put(e.request, res.clone())); return res; }
+  } catch (err) { /* fall through to the cache */ }
+  return (await cache.match(e.request)) || Response.error();
+}
+
 async function cacheFirst(e) {
   const cache = await caches.open(SHELL), hit = await cache.match(e.request);
   return hit || put(SHELL, e.request, await fetch(e.request));
@@ -63,6 +76,7 @@ self.addEventListener('fetch', (e) => {
     if (url.pathname.startsWith('/api/')) return;
     if (req.mode === 'navigate') return e.respondWith(networkFirst(e));
     if (url.pathname === '/sw.js') return;                             // always fetched fresh
+    if (/^\/(players|legends|prices|positions)\.json$/.test(url.pathname)) return e.respondWith(freshData(e));
     return e.respondWith(cacheFirst(e));
   }
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') return e.respondWith(staleWhileRevalidate(e, FONTS));

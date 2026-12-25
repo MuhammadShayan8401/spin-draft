@@ -357,7 +357,7 @@ input,select{background:#0a0e14}
  <select id="budgetSel"><option value="0">Classic (no budget)</option><option value="80">Budget: 80 (tight)</option><option value="100">Budget: 100</option><option value="140">Budget: 140 (rich)</option></select>
  <label class="chk"><input type="checkbox" id="aiOn"><span class="ct"><b>Play against the computer</b><small>The last player in your list is controlled by the computer. Single device only.</small></span></label>
  <select id="aiLevel" aria-label="Computer level"><option value="easy">Computer: easy</option><option value="hard">Computer: hard</option></select>
- <details><summary>How the computer decides</summary><p class="hint">It only considers players whose main position matches an open spot, and turns to second positions only when there are none. If neither exists, it re-spins, or takes anyone if it can't re-spin. Among those it ranks by fame (the Budget price); with a budget, expensive picks lose points so money lasts. Hard takes the top score; easy picks randomly from the top ten. It is a scoring rule, not a trained model, and it ignores challenges.</p></details>
+ <details><summary>How the computer decides</summary><p class="hint">It only considers players whose main position matches an open spot, and turns to second positions only when there are none. If neither exists, it re-spins, or takes the closest role if it can't re-spin. Among those it ranks by fame (the Budget price); with a budget, expensive picks lose points so money lasts. Hard takes the top score; easy picks randomly from the top ten. It is a scoring rule, not a trained model, and it ignores challenges.</p></details>
  <label for="eraSel">Player pool</label>
  <select id="eraSel"><option value="current">Current squads</option><option value="legends">Legends (all-time)</option><option value="both">Both</option></select>
    <label class="chk"><input type="checkbox" id="squadOn"><span class="ct"><b>Squad players only</b><small>Picks must come from the team’s list, where there is one. Lists may have gaps.</small></span></label>
@@ -630,8 +630,7 @@ function endUI(){if(!S.done){OL.endHide=false;OL.resShown=false}
  $('#verdict').innerHTML=verdictHTML();
  scoreUI()}
 /* End verdict: each pick scores its fame (the Budget price) times position fit; highest total wins. */
-function strength(p){let total=0;p.squad.forEach((n,i)=>{if(!n||n=='Skipped')return;const t=p.slots[i],c=['current','legends'].flatMap(e=>Object.values({current:SQUADS,legends:LEGENDS}[e]).flatMap(g=>Object.values(g))).map(l=>l.find(x=>plain(x[0])==plain(n))).filter(Boolean);
- const fit=c.some(x=>fits([x[0],x[1]],t))?1:c.some(x=>fits([x[0],...x.slice(2)],t))?.8:.5;total+=priceOf(n)*fit});return Math.round(total)}
+function strength(p){let total=0;p.squad.forEach((n,i)=>{if(!n||n=='Skipped')return;const f=fitOf(n,p.slots[i]);total+=priceOf(n)*(f=='main'?1:f=='second'?.8:.5)});return Math.round(total)}
 function verdictHTML(){const P=S.players;if(!S.done||P.length<2)return'';const s=P.map(strength),best=Math.max(...s),w=P.filter((_,i)=>s[i]==best);
  return`<h3>${w.length>1?'Draw: '+esc(joinNames(w.map(x=>x.name))):esc(w[0].name)+' wins'}</h3><p>${[...P.keys()].sort((a,b)=>s[b]-s[a]).map(i=>esc(P[i].name)+' '+s[i]).join(' · ')}</p><p class="hint">Team rating: player fame × position fit.</p>`}
 const joinNames=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
@@ -693,10 +692,11 @@ function aiChoose(p){const c=S.cur,open_=p.squad.map((v,i)=>v?null:i).filter(i=>
  const taken=new Set(S.players.flatMap(q=>q.squad).filter(Boolean).map(plain)),target=S.budget?moneyLeft(p)/open_.length:0;
  const free=squadOf(c).filter(x=>!taken.has(plain(x[0]))&&(!S.budget||priceOf(x[0])<=maxSpend(p)));
  const tier=(match,fit)=>free.flatMap(x=>slots.filter(i=>match(x,p.slots[i])).map(i=>{const cost=priceOf(x[0]);return{name:x[0],slot:i,cost,fit,score:cost-(S.budget?.6*Math.max(0,cost-1.5*target):0)}}));
- let all=tier((x,t)=>fits([x[0],x[1]],t),'main');
- if(!all.length)all=tier((x,t)=>fits([x[0],...x.slice(2)],t),'second');
+ let all=tier((x,t)=>fitOf(x[0],t)=='main','main');
+ if(!all.length)all=tier((x,t)=>fitOf(x[0],t)=='second','second');
  if(!all.length){if(p.rr>0&&(S.rrAny||S.t%S.players.length==0)&&free.length)return{respin:true};   /* nobody suits an open spot */
-  all=tier(()=>true,'none')}
+  all=tier((x,t)=>posOf(x[0])[0].some(c=>(NEAR[t]||[]).includes(c)),'near');
+  if(!all.length)all=tier(()=>true,'none')}
  if(!all.length)return{name:`${c.n} squad player ${S.t+1}`,slot:slots[0]};
  all.sort((a,b)=>b.score-a.score||Math.random()-.5);
  return all[p.ai=='hard'?0:Math.floor(Math.random()*Math.min(10,all.length))]}
@@ -705,7 +705,7 @@ function aiStep(){if(S.online||S.done||$('#game').hidden||!S.players[who()].ai)r
  if(!ready)return $('#spinBtn').onclick();
  const m=aiChoose(p);if(m.respin){$('#aiMsg').textContent=`${p.name} re-spins: nobody from ${c.n} suits an open spot.`;return $('#reroll').onclick()}
  const team=c.n,slot=p.slots[m.slot];S.sel=m.slot;place(m.name);
- $('#aiMsg').textContent=`${p.name} picked ${m.name} (${team}) for ${slot}`+({main:`: main position, fame ${m.cost}.`,second:`: second position, fame ${m.cost}.`,none:': nobody suited the open spots.'}[m.fit]||'.')}
+ $('#aiMsg').textContent=`${p.name} picked ${m.name} (${team}) for ${slot}`+({main:`: main position, fame ${m.cost}.`,second:`: second position, fame ${m.cost}.`,near:': closest role, nobody fitted exactly.',none:': nobody suited the open spots.'}[m.fit]||'.')}
 
 $('#spinBtn').onclick=async()=>{
  if(S.online){if(S.done)return leaveRoom();return olSpin()}
@@ -758,10 +758,13 @@ function av(n){let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return `<
 let SQUADS={club:{},country:{}};
 fetch('/players.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;SQUADS=j;if(S.pl&&!$('#pick').hidden)plist(...S.pl)}).catch(()=>{});
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const FITS={GK:/goalkeeper/,CB:/cent(re|er|ral)[- ]?(back|half|defender)|^defender|sweeper/,LB:/left[- ](wing[- ])?back|^(full|wing)[- ]?back|^defender/,RB:/right[- ](wing[- ])?back|^(full|wing)[- ]?back|^defender/,
- CDM:/wing half|defensive midfield|^midfielder|central midfield/,CM:/midfield|wing half/,CAM:/attacking midfield|^midfielder|playmaker/,LM:/left (midfield|wing)|^winger|^midfielder|wide/,RM:/right (midfield|wing)|^winger|^midfielder|wide/,
- LW:/left wing(?![- ]back)|^winger|^forward|wide/,RW:/right wing(?![- ]back)|^winger|^forward|wide/,ST:/striker|forward/};
-const fits=(x,t)=>!!FITS[t]&&x.slice(1).some(v=>v&&FITS[t].test(v.toLowerCase()));
+/* positions.json: exact slots per player, [main, second]. */
+let POS={};
+fetch('/positions.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;POS=j;if(S.pl&&!$('#pick').hidden)plist(...S.pl)}).catch(()=>{});
+const posOf=n=>Object.hasOwn(POS,plain(n))?POS[plain(n)]:[[],[]];
+const fitOf=(n,t)=>posOf(n)[0].includes(t)?'main':posOf(n)[1].includes(t)?'second':'';
+/* closest roles, used by the computer only when nobody fits */
+const NEAR={GK:[],RB:['CB','LB','RM'],LB:['CB','RB','LM'],CB:['RB','LB','CDM'],CDM:['CM','CB'],CM:['CDM','CAM'],CAM:['CM','LW','RW','ST'],LM:['LW','CM','LB'],RM:['RW','CM','RB'],LW:['LM','RW','ST','CAM'],RW:['RM','LW','ST','CAM'],ST:['LW','RW','CAM']};
 let LEGENDS={club:{},country:{}};
 fetch('/legends.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;LEGENDS=j;if(S.pl&&!$('#pick').hidden)plist(...S.pl)}).catch(()=>{});
 function squadOf(c){const k=c.k=='club'?'club':'country',era=S.era||'current',now=era=='legends'?[]:(SQUADS[k]||{})[c.n]||[],past=era=='current'?[]:(LEGENDS[k]||{})[c.n]||[],have=new Set(now.map(x=>plain(x[0])));return now.concat(past.filter(x=>!have.has(plain(x[0]))))}
@@ -772,9 +775,9 @@ function plist(list,p,c){S.pl=[list,p,c];const t=S.sel!=null?p.slots[S.sel]:null
 function squadList(){const box=$('#squad');if(!box||!S.pl)return;const[,p,c]=S.pl,t=S.sel!=null?p.slots[S.sel]:null,typed=$('#pn').value.trim(),all=squadOf(c);
  const exact=all.some(x=>x[0]==typed),q=exact?'':plain(typed),taken=new Set(S.players.flatMap(s=>s.squad).filter(Boolean).map(plain));
  const found=all.filter(x=>plain(x[0]).includes(q));
- const btn=x=>`<button type="button" class="pl${x[0]==typed?' sel':''}" data-name="${esc(x[0])}"${taken.has(plain(x[0]))||S.budget&&priceOf(x[0])>maxSpend(p)?' disabled':''}><span>${esc(x[0])}</span><em>${esc(x[1]||'')}${S.budget?' · '+priceOf(x[0]):''}</em></button>`;
+ const btn=x=>`<button type="button" class="pl${x[0]==typed?' sel':''}" data-name="${esc(x[0])}"${taken.has(plain(x[0]))||S.budget&&priceOf(x[0])>maxSpend(p)?' disabled':''}><span>${esc(x[0])}</span><em>${esc(posOf(x[0])[0].join('/')||x[1]||'')}${S.budget?' · '+priceOf(x[0]):''}</em></button>`;
  const group=(title,l)=>l.length?`<p class="hint">${title}</p>${l.map(btn).join('')}`:'';
- box.innerHTML=group('Fits this position',found.filter(x=>fits(x,t)))+group('Other positions',found.filter(x=>!fits(x,t)))}
+ box.innerHTML=group('Main position',found.filter(x=>fitOf(x[0],t)=='main'))+group('Can also play here',found.filter(x=>fitOf(x[0],t)=='second'))+group('Other positions',found.filter(x=>!fitOf(x[0],t)))}
 function prev(){const n=$('#pn').value.trim(),e=$('#prev');if(e)e.innerHTML=n?`<div class="pv">${av(n)}<b>${esc(n)}</b></div>`:'';squadList()}
 $('#pn').addEventListener('input',prev);
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b||b.disabled)return;const top=$('#squad').scrollTop;$('#pn').value=b.dataset.name;$('#msg').textContent='';prev();$('#squad').scrollTop=top});
