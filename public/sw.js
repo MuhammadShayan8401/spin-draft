@@ -2,7 +2,7 @@
    - the game page and icons are cached on first visit and refreshed whenever you are online
    - /api/rooms is never cached: online rooms need a connection and the page says so
    Bump VERSION when you change this file's caching rules or the PRECACHE list. */
-const VERSION = 'v27';
+const VERSION = 'v28';
 const SHELL = `spin-shell-${VERSION}`, FONTS = `spin-fonts-${VERSION}`;
 const PRECACHE = ['/', '/players.json', '/legends.json', '/prices.json', '/positions.json', '/traits.json', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png', '/badges/real-madrid.png', '/badges/barcelona.png', '/badges/man-city.png', '/badges/liverpool.png', '/badges/arsenal.png', '/badges/bayern.png', '/badges/psg.png', '/badges/inter.png', '/badges/juventus.png', '/badges/chelsea.png', '/badges/man-united.png', '/badges/atletico.png', '/badges/ac-milan.png', '/badges/dortmund.png', '/flags/br.svg', '/flags/ar.svg', '/flags/fr.svg', '/flags/gb-eng.svg', '/flags/es.svg', '/flags/pt.svg', '/flags/de.svg', '/flags/nl.svg', '/flags/it.svg', '/flags/be.svg', '/flags/hr.svg', '/flags/ma.svg'];
 const NETWORK_TIMEOUT_MS = 3500;
