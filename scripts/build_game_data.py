@@ -64,6 +64,17 @@ for r in frame.itertuples():
     price = min(25, 3 + round(22 * (max(r.editions - 40, 0) / 130) ** 1.1))
     prices[key(r.player)] = max(price, prices.get(key(r.player), 3))
 
+# Active players are also valued by their rating (ratings.csv). The higher of the two values counts.
+STEPS = [(91, 24), (89, 21), (87, 18), (85, 15), (83, 13), (81, 11), (80, 10), (78, 8), (76, 7), (74, 6), (72, 5), (70, 4)]
+for r in read('ratings.csv').itertuples():
+    value = next((v for floor, v in STEPS if r.rating >= floor), 3)
+    prices[r.player] = max(value, prices.get(r.player, 3))
+for data in (current, legends):            # every listed player gets a value
+    for teams in data.values():
+        for squad in teams.values():
+            for row in squad:
+                prices.setdefault(key(row[0]), 3)
+
 # Exact positions for every listed name -> {name: [main slots, second slots]}.
 # Order of trust: positions.csv (checked by hand), then the current squad page, then the legends file.
 EXACT = [('goalkeeper', ['GK']), ('left[- ](wing[- ])?back', ['LB']), ('right[- ](wing[- ])?back', ['RB']),
@@ -108,7 +119,25 @@ for name, (now, past) in listed.items():
             main, second = second, []
     positions[name] = [main, [c for c in second if c not in main]]
 
-for name, data in (('players.json', current), ('legends.json', legends), ('prices.json', prices), ('positions.json', positions)):
+# Facts the computer opponent uses for challenges: f foot, y birth year, a still playing, c wheel clubs played for.
+traits = {}
+def trait(name):
+    return traits.setdefault(name, {})
+for data in (current, legends):
+    for team, squad in data['club'].items():
+        for row in squad:
+            t = trait(key(row[0]))
+            t['c'] = sorted(set(t.get('c', [])) | {team})
+for r in read('ratings.csv').itertuples():
+    trait(r.player).update(f=r.foot, y=int(r.born), a=1)
+for squad in current['club'].values():
+    for row in squad:
+        trait(key(row[0]))['a'] = 1
+for r in read('traits.csv').itertuples():      # hand-checked, wins over the above
+    if r.born: trait(r.player)['y'] = int(r.born)
+    if r.foot: trait(r.player)['f'] = r.foot
+
+for name, data in (('players.json', current), ('legends.json', legends), ('prices.json', prices), ('traits.json', traits), ('positions.json', positions)):
     (PUBLIC / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 print(f'Written: {len(squads)} current players, {len(frame)} legend entries. Commit and push to publish.')

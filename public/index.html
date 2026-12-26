@@ -52,6 +52,14 @@ canvas{width:100%;height:auto;display:block}
 .ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border:14px solid transparent;border-top:26px solid var(--gold);border-bottom:0;filter:drop-shadow(0 1px 1px #0006);z-index:2}
 #chList{columns:2;font-size:.85rem;padding-left:22px}#chList li.on{font-weight:700;color:var(--gold)}
 textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}
+#modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#modes button{display:flex;flex-direction:column;gap:2px;background:none;color:inherit;border:2px solid var(--line);border-radius:12px;padding:10px}
+#modes button[aria-pressed=true]{border-color:var(--gold)}#modes small{opacity:.7;font-weight:400}
+#adv{margin:10px 0}#adv summary{cursor:pointer;font-weight:700}
+#wallets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.wal{border:2px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.wal.on{border-color:var(--gold)}
+.wal b{font-size:2rem;line-height:1;color:var(--gold)}.wal i{display:block;height:6px;border-radius:3px;background:var(--gold)}
+#bpList{list-style:none;padding:0;max-height:340px;overflow:auto}#bpList li{display:flex;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}#bpList span{flex:1}#bpList em{font-style:normal;opacity:.7}
 #reel{max-width:440px;margin:0 auto;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:2px solid var(--line);border-radius:18px}
 #reelArt{width:62%;height:62%;display:flex;align-items:center;justify-content:center}
 #reelArt img{width:100%;height:100%;object-fit:contain}
@@ -316,6 +324,14 @@ input,select{background:#0a0e14}
   <div class="btns"><button class="alt" id="acLogout" type="button">Log out</button><button class="goLogin" id="guestLogin" type="button" hidden>Log in or sign up</button></div>
  </aside>
  <div class="hubMain">
+  <div class="card"><p class="eyebrow">Game mode</p>
+   <div id="modes" role="group" aria-label="Game mode">
+    <button type="button" data-mode="classic" aria-pressed="true"><b>Classic</b><small>Spin and draft</small></button>
+    <button type="button" data-mode="budget" aria-pressed="false"><b>Budget</b><small>Players cost money</small></button>
+    <button type="button" data-mode="challenge" aria-pressed="false"><b>Challenge</b><small>A rule for each pick</small></button>
+    <button type="button" data-mode="ai" aria-pressed="false"><b>Vs computer</b><small>This device only</small></button>
+   </div>
+  </div>
   <div class="seg homeTabs" role="tablist" aria-label="Where do you want to play?"><button type="button" role="tab" id="tabOnline" aria-selected="true">Play online</button><button type="button" role="tab" id="tabFriends" aria-selected="false">Friends<span class="pill" id="tabFrBadge" hidden></span></button><button type="button" role="tab" id="tabLocal" aria-selected="false">This device</button></div>
   <div id="onSec" class="card">
    <p class="eyebrow">Play online</p><h2>Enter a room</h2>
@@ -346,27 +362,37 @@ input,select{background:#0a0e14}
  <label>Players and formations</label><div id="names"></div>
  <label for="src">What goes on the wheel</label>
  <select id="src"><option value="both">Clubs and countries</option><option value="club">Clubs only</option><option value="nat">Countries only</option></select>
+ <div id="mAi" hidden><p class="sub2">The last player in your list is the computer.</p>
+ <label class="chk" hidden><input type="checkbox" id="aiOn"><span class="ct"><b>Play against the computer</b><small>The last player in your list is controlled by the computer. Single device only.</small></span></label>
+ <select id="aiLevel" aria-label="Computer level"><option value="easy">Computer: easy</option><option value="hard">Computer: hard</option></select>
+ <details><summary>How the computer decides</summary><p class="hint">It only considers players whose main position matches an open spot, and turns to second positions only when there are none. If neither exists, it re-spins, or takes the closest role if it can't re-spin. Among those it ranks by fame (the Budget price); with a budget, expensive picks lose points so money lasts. Hard takes the top score; easy picks randomly from the top ten. It first keeps only players who meet a built-in challenge; it cannot check challenges you write yourself. It is a scoring rule, not a trained model.</p></details>
+ </div>
+ <div id="mBudget" hidden>
+ <label for="budgetSel">Draft mode</label>
+ <select id="budgetSel"><option value="0">Classic (no budget)</option><option value="80">Budget: 80 (tight)</option><option value="100">Budget: 100</option><option value="140">Budget: 140 (rich)</option></select>
+ <button class="alt" type="button" id="openBudget">See player values</button>
+ </div>
+ <div id="mCh" hidden>
+ <label for="chSel">Challenge wheel</label>
+ <select id="chSel"><option value="off">Off</option><option value="classic">Classic challenges</option><option value="hard">Hard challenges</option><option value="mine">My challenges</option></select>
+ <div id="chBox" hidden><textarea id="chText" rows="5" aria-label="Challenges, one per line" placeholder="One challenge per line (2 to 12)"></textarea></div>
+ <button class="alt" type="button" id="openChallenge">About challenges</button>
+ </div>
+ <details id="adv"><summary>Advanced settings</summary>
  <label for="preset">Wheel preset (which teams can come up)</label>
  <div class="row3"><select id="preset"></select><button class="alt" id="presetEdit" type="button">Edit presets</button></div>
  <p class="sub2" id="presetInfo"></p>
+ <label for="eraSel">Player pool</label>
+ <select id="eraSel"><option value="current">Current squads</option><option value="legends">Legends (all-time)</option><option value="both">Both</option></select>
+   <label class="chk"><input type="checkbox" id="squadOn"><span class="ct"><b>Squad players only</b><small>Picks must come from the team’s list, where there is one. Lists may have gaps.</small></span></label>
  <label class="chk"><input type="checkbox" id="posOn"><span class="ct"><b>Position wheel</b><small>A second wheel picks the position you must fill.</small></span></label>
  <label class="chk"><input type="checkbox" id="tossOn" checked><span class="ct"><b>Toss for first pick</b><small>A coin flip for 2 players, a wheel for more.</small></span></label>
  <label class="chk"><input type="checkbox" id="snake" checked><span class="ct"><b>Snake order</b><small>The pick order reverses every round.</small></span></label>
  <label class="chk"><input type="checkbox" id="noRepOn"><span class="ct"><b>No repeat in a row</b><small>The club or country just spun is left off the next wheel.</small></span></label>
- <label for="budgetSel">Draft mode</label>
- <select id="budgetSel"><option value="0">Classic (no budget)</option><option value="80">Budget: 80 (tight)</option><option value="100">Budget: 100</option><option value="140">Budget: 140 (rich)</option></select>
- <label class="chk"><input type="checkbox" id="aiOn"><span class="ct"><b>Play against the computer</b><small>The last player in your list is controlled by the computer. Single device only.</small></span></label>
- <select id="aiLevel" aria-label="Computer level"><option value="easy">Computer: easy</option><option value="hard">Computer: hard</option></select>
- <details><summary>How the computer decides</summary><p class="hint">It only considers players whose main position matches an open spot, and turns to second positions only when there are none. If neither exists, it re-spins, or takes the closest role if it can't re-spin. Among those it ranks by fame (the Budget price); with a budget, expensive picks lose points so money lasts. Hard takes the top score; easy picks randomly from the top ten. It is a scoring rule, not a trained model, and it ignores challenges.</p></details>
- <label for="eraSel">Player pool</label>
- <select id="eraSel"><option value="current">Current squads</option><option value="legends">Legends (all-time)</option><option value="both">Both</option></select>
-   <label class="chk"><input type="checkbox" id="squadOn"><span class="ct"><b>Squad players only</b><small>Picks must come from the team’s list, where there is one. Lists may have gaps.</small></span></label>
- <label for="chSel">Challenge wheel</label>
- <select id="chSel"><option value="off">Off</option><option value="classic">Classic challenges</option><option value="hard">Hard challenges</option><option value="mine">My challenges</option></select>
- <div id="chBox" hidden><textarea id="chText" rows="5" aria-label="Challenges, one per line" placeholder="One challenge per line (2 to 12)"></textarea></div>
  <label for="rrN">Re-spins per player</label>
  <select id="rrN"><option value="0">None</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
  <label class="chk"><input type="checkbox" id="rrAnyOn"><span class="ct"><b>Re-spin on any pick</b><small>Use a re-spin on any of your picks, not only the first of a round.</small></span></label>
+ </details>
  <p id="setMsg" role="status"></p>
  <button class="alt go" type="button" id="resume" hidden>Resume match</button>
  <button class="go" id="start" style="margin-top:6px">Start the draft</button>
@@ -418,6 +444,28 @@ input,select{background:#0a0e14}
  </div>
 </section>
 
+<section id="budgetPage" class="card" hidden aria-labelledby="bpT">
+ <p class="eyebrow">Budget mode</p><h2 id="bpT">Draft with money</h2>
+ <p class="sub2">Every player gets the same budget. Each pick costs that player's value (3 to 25), and the game keeps 3 back for each empty spot.</p>
+ <label for="bpBudget">Budget for each player</label>
+ <select id="bpBudget"><option value="80">80 (tight)</option><option value="100" selected>100</option><option value="140">140 (rich)</option></select>
+ <div class="btns"><button class="go" type="button" id="bpLocal">Play on this device</button><button type="button" id="bpOnline">Play online</button><button class="alt" type="button" id="bpBack">← Back</button></div>
+ <h3>Player values</h3>
+ <label for="bpTeam">Club or country</label><select id="bpTeam"></select>
+ <input id="bpFind" placeholder="Search a player" aria-label="Search a player" autocomplete="off">
+ <ul id="bpList"></ul>
+</section>
+
+<section id="challengePage" class="card" hidden aria-labelledby="cpT">
+ <p class="eyebrow">Challenge mode</p><h2 id="cpT">Spin a rule for each pick</h2>
+ <p class="sub2">After the team, spin the challenge wheel and pick a player who meets it. Players judge each other; the computer obeys the built-in challenges.</p>
+ <label for="cpSel">Challenge set</label>
+ <select id="cpSel"><option value="classic">Classic</option><option value="hard">Hard</option><option value="mine">My challenges</option></select>
+ <textarea id="cpText" rows="6" hidden aria-label="Challenges, one per line" placeholder="One challenge per line (2 to 12)"></textarea>
+ <ol id="cpList"></ol><p id="cpMsg" role="status"></p>
+ <div class="btns"><button class="go" type="button" id="cpLocal">Play on this device</button><button type="button" id="cpOnline">Play online</button><button class="alt" type="button" id="cpBack">← Back</button></div>
+</section>
+
 <section id="toss" class="card" hidden>
  <h2>Who picks first?</h2>
  <p class="sub" id="tossHint"></p>
@@ -442,7 +490,7 @@ input,select{background:#0a0e14}
 </section>
 
 <section id="game" hidden>
- <div id="bar"></div><p id="score" hidden></p><p id="conn" hidden></p><div class="btns"><button class="alt" type="button" id="gameBack">← Back</button><button class="alt" type="button" id="gameExit">Exit match</button><button class="alt" id="gameLeave" hidden>Exit room</button></div>
+ <div id="bar"></div><div id="wallets" hidden></div><p id="score" hidden></p><p id="conn" hidden></p><div class="btns"><button class="alt" type="button" id="gameBack">← Back</button><button class="alt" type="button" id="gameExit">Exit match</button><button class="alt" id="gameLeave" hidden>Exit room</button></div>
  <div class="grid">
   <div class="card">
    <div id="reel" aria-hidden="true"><div id="reelArt"></div><div id="reelName"></div></div>
@@ -514,8 +562,18 @@ function shuffleTo(index){return new Promise(res=>{const L=W.labels,run=++reelRu
 async function spin(){const i=Math.floor(Math.random()*W.labels.length);await shuffleTo(i);return i}
 
 /* challenge wheel: numbered slices, spun after the team (and position). Players judge it themselves. */
-const CHALLENGES={classic:['Left-footed player','Retired player','Still playing today','Born in the 1990s','Has played in England','Has played in Spain','Wore the number 10','Free pick'],
- hard:['Never won the Champions League','Never won a Ballon d’Or','Played for 4 or more clubs','Born before 1985','Known by a single name','Has captained their country','No World Cup winners','Free pick']};
+const CHALLENGES={classic:['Left-footed player','Right-footed player','Still playing today','Retired player','Born in the 1990s','Has played in England','Has played in Spain','Free pick'],
+ hard:['Left-footed player','Born in 2000 or later','Born before 1990','Known by a single name','Played for 2 or more wheel clubs','Has played in Italy','Name starts with A to F','Free pick']};
+/* how the computer checks each built-in challenge (traits.json); an unknown fact counts as "no" */
+const LEAGUE={England:['Man City','Liverpool','Arsenal','Chelsea','Man United'],Spain:['Real Madrid','Barcelona','Atlético'],Italy:['Inter','Juventus','AC Milan']};
+let TRAITS={};
+fetch('/traits.json').then(r=>r.ok?r.json():null).then(j=>{if(j)TRAITS=j}).catch(()=>{});
+const tr=n=>Object.hasOwn(TRAITS,plain(n))?TRAITS[plain(n)]:{};
+const playedIn=(n,country)=>(tr(n).c||[]).some(c=>LEAGUE[country].includes(c));
+const CHECKS={'Left-footed player':n=>tr(n).f=='L','Right-footed player':n=>tr(n).f=='R','Still playing today':n=>!!tr(n).a,'Retired player':n=>!tr(n).a&&priceOf(n)>3,
+ 'Born in the 1990s':n=>tr(n).y>=1990&&tr(n).y<2000,'Born in 2000 or later':n=>tr(n).y>=2000,'Born before 1990':n=>tr(n).y<1990,
+ 'Has played in England':n=>playedIn(n,'England'),'Has played in Spain':n=>playedIn(n,'Spain'),'Has played in Italy':n=>playedIn(n,'Italy'),
+ 'Known by a single name':n=>!n.trim().includes(' '),'Played for 2 or more wheel clubs':n=>(tr(n).c||[]).length>1,'Name starts with A to F':n=>/^[a-f]/.test(plain(n)),'Free pick':()=>true};
 const lines=t=>{const a=[...new Set(t.split('\n').map(x=>x.replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40)).filter(Boolean))].slice(0,12);return a.length>1?a:[]};
 const chValue=p=>{const v=$('#'+p+'Sel').value;return v=='off'?[]:v=='mine'?lines($('#'+p+'Text').value):CHALLENGES[v]};
 function chShow(p,list){const s=JSON.stringify(list||[]),v=!list||!list.length?'off':Object.keys(CHALLENGES).find(k=>JSON.stringify(CHALLENGES[k])==s)||'mine';$('#'+p+'Sel').value=v;$('#'+p+'Box').hidden=v!='mine';if(v=='mine')$('#'+p+'Text').value=list.join('\n')}
@@ -612,7 +670,7 @@ loadPresets();fillSetupPreset();
 /* Back keeps a single-device match so it can be resumed; Exit throws it away. Online rooms only have Exit. */
 function toSetup(keep){$('#game').hidden=true;$('#toss').hidden=true;$('#endModal').hidden=true;$('#editModal').hidden=true;$('#setup').hidden=false;$('#resume').hidden=!keep;scrollTo(0,0)}
 $('#gameBack').onclick=()=>{if(!S.busy)toSetup(true)};
-$('#gameExit').onclick=()=>{if(!S.busy&&(S.done||confirm('Exit this match? The squads will be lost.')))toSetup(false)};
+$('#gameExit').onclick=()=>{if(!S.busy&&(S.done||confirm('Exit this match? The squads will be lost.'))){dropMatch();toSetup(false)}};
 $('#tossBack').onclick=()=>{if(!TS.busy)toSetup(false)};
 $('#resume').onclick=()=>{$('#setup').hidden=true;$('#game').hidden=false;render()};
 
@@ -658,7 +716,45 @@ async function saveEdit(){if(!ED)return;const nm=$('#edName').value.replace(/\s+
 $('#edSave').onclick=saveEdit;$('#edCancel').onclick=closeEdit;
 $('#edName').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();saveEdit()}else if(e.key=='Escape')closeEdit()});
 $('#editModal').addEventListener('click',e=>{if(e.target.id=='editModal')closeEdit()});
-function render(){renderGame();aiSchedule()}
+/* money counter for every player */
+function wallets(){const box=$('#wallets');box.hidden=!S.budget;if(!S.budget)return;
+ box.innerHTML=S.players.map((p,i)=>{const left=Math.max(0,moneyLeft(p)),spots=p.squad.filter(v=>!v).length;
+  return`<div class="wal${!S.done&&i==who()?' on':''}"><span>${esc(p.name)}</span><b>${left}</b><small>spent ${S.budget-left} of ${S.budget}</small><i style="width:${Math.min(100,100*left/S.budget)}%"></i><small>${spots?`${spots} spots · next pick up to ${maxSpend(p)}`:'squad full'}</small></div>`}).join('')}
+/* a single-device match is kept in this browser, so a refresh or closed tab does not lose it */
+const SAVE='sd_match';
+function saveMatch(){if(S.online||!S.players)return;try{if(S.done)localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify({...S,pl:null,busy:false}))}catch(e){}}
+function dropMatch(){try{localStorage.removeItem(SAVE)}catch(e){}}
+function restoreMatch(){let m=null;try{m=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
+ if(!m||!Array.isArray(m.players)||!m.players.every(q=>Array.isArray(q.squad)&&Array.isArray(q.slots))||!Array.isArray(m.order)||!Array.isArray(m.labs))return false;
+ S=m;$('#resume').hidden=false;return true}
+function render(){renderGame();wallets();saveMatch();aiSchedule()}
+
+/* budget mode page */
+/* each mode shows only its own settings, and switches the others off */
+let GMODE='classic';
+function pickMode(m){GMODE=m;const ai=m=='ai',set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('change'))};
+ for(const b of $('#modes').children)b.setAttribute('aria-pressed',b.dataset.mode==m);
+ $('#mAi').hidden=!ai;$('#mBudget').hidden=!(m=='budget'||ai);$('#mCh').hidden=!(m=='challenge'||ai);
+ $('#aiOn').checked=ai;$('#budgetSel').options[0].hidden=m=='budget';
+ set('#budgetSel',m=='budget'?($('#budgetSel').value!='0'?$('#budgetSel').value:'100'):'0');
+ set('#chSel',m=='challenge'?($('#chSel').value!='off'?$('#chSel').value:'classic'):'off');
+ $('#tabOnline').hidden=ai;$('#tabFriends').hidden=ai||!HAS_API;if(ai)$('#tabLocal').click()}
+for(const b of document.querySelectorAll('#modes button'))b.onclick=()=>pickMode(b.dataset.mode);
+function bpFill(){const teams=[...new Set([...Object.keys(SQUADS.club),...CLUB_NAMES])].map(t=>['club',t]).concat(NAT_NAMES.map(t=>['country',t]));
+ $('#bpTeam').innerHTML=teams.map(([k,t])=>`<option value="${k}|${esc(t)}">${esc(t)}${k=='country'?' (country)':''}</option>`).join('');bpShow()}
+function bpShow(){const[k,n]=$('#bpTeam').value.split('|'),q=plain($('#bpFind').value.trim()),seen=new Set();
+ const l=[SQUADS,LEGENDS].flatMap(g=>(g[k]||{})[n]||[]).map(x=>x[0]).filter(x=>!seen.has(plain(x))&&seen.add(plain(x))&&plain(x).includes(q)).sort((a,b)=>priceOf(b)-priceOf(a)||a.localeCompare(b));
+ $('#bpList').innerHTML=l.map(x=>`<li><span>${esc(x)}</span><em>${esc(posOf(x)[0].join('/'))}</em><b>${priceOf(x)}</b></li>`).join('')||'<li>No players found.</li>'}
+function bpOpen(){$('#setup').hidden=true;$('#budgetPage').hidden=false;bpFill();scrollTo(0,0)}
+function bpClose(tab){$('#budgetPage').hidden=true;$('#setup').hidden=false;if(tab){pickMode('budget');$('#budgetSel').value=$('#bpBudget').value;$(tab).click()}scrollTo(0,0)}
+$('#openBudget').onclick=bpOpen;$('#bpBack').onclick=()=>bpClose();$('#bpLocal').onclick=()=>bpClose('#tabLocal');$('#bpOnline').onclick=()=>bpClose('#tabOnline');
+function cpShow(){const v=$('#cpSel').value,t=$('#cpText');t.hidden=v!='mine';if(v=='mine'&&!t.value)t.value=$('#chText').value||CHALLENGES.classic.join('\n');$('#cpList').innerHTML=v=='mine'?'':CHALLENGES[v].map(x=>`<li>${esc(x)}</li>`).join('');$('#cpMsg').textContent=''}
+function cpClose(tab){if(tab){const v=$('#cpSel').value;if(v=='mine'){if(!lines($('#cpText').value).length){$('#cpMsg').textContent='Write at least 2 challenges, one per line.';return}$('#chText').value=$('#cpText').value;try{localStorage.setItem('sd_ch',$('#chText').value)}catch(e){}}
+  pickMode('challenge');$('#chSel').value=v;$('#chSel').dispatchEvent(new Event('change'))}
+ $('#challengePage').hidden=true;$('#setup').hidden=false;if(tab)$(tab).click();scrollTo(0,0)}
+$('#openChallenge').onclick=()=>{$('#setup').hidden=true;$('#challengePage').hidden=false;cpShow();scrollTo(0,0)};
+$('#cpSel').onchange=cpShow;$('#cpBack').onclick=()=>cpClose();$('#cpLocal').onclick=()=>cpClose('#tabLocal');$('#cpOnline').onclick=()=>cpClose('#tabOnline');
+$('#bpTeam').onchange=bpShow;$('#bpFind').oninput=bpShow;
 function renderGame(){const n=S.players.length;
  if(S.t>=11*n){S.done=true}
  endUI();
@@ -669,7 +765,7 @@ function renderGame(){const n=S.players.length;
   $('#spinBtn').textContent=S.online?'Leave room':'New draft';$('#spinBtn').disabled=false;$('#spinBtn').hidden=false;autoUI(null,false);
   if(S.online){const b=$('#autoBtn');b.hidden=false;b.textContent='New game';b.disabled=S.busy}return}
  const r=Math.floor(S.t/n)+1,c=S.cur,chOn=(S.challenges||[]).length>1,ready0=c&&(!S.posOn||c.pos)&&(!chOn||c.ch),mine=!S.online||who()===S.me,ready=ready0&&mine;
- $('#bar').innerHTML=`<span style="color:${p.color}">${esc(p.name)}</span>${S.online&&mine?' (you)':''} is on the clock<small>Round ${r} of 11. Pick ${S.t%n+1} of ${n} from this spin.${S.budget?' Money left: '+S.players.map(q=>esc(q.name)+' '+moneyLeft(q)).join(', ')+'.':''}${S.online?' Room '+esc(OL.id)+'.'+(S.t==0&&S.toss?' '+esc(S.players[S.order[0]].name)+' won the toss.':''):''}</small>`;
+ $('#bar').innerHTML=`<span style="color:${p.color}">${esc(p.name)}</span>${S.online&&mine?' (you)':''} is on the clock<small>Round ${r} of 11. Pick ${S.t%n+1} of ${n} from this spin.${S.online?' Room '+esc(OL.id)+'.'+(S.t==0&&S.toss?' '+esc(S.players[S.order[0]].name)+' won the toss.':''):''}</small>`;
  if(!c){setWheel(S.labs.map(x=>x.n),S.labs.map(x=>x.k));showTile('')}else if($('#reelArt').textContent!==c.pos){showTile(c.n,true,c.k);$('#reelName').textContent=''}
  $('#res').innerHTML=c?`<b>${esc(c.n)}</b><span>${c.k=='club'?'Club':'Country'}${c.pos?(mine?'. You need a ':'. '+esc(p.name)+' needs a ')+c.pos+'.':''}</span>`:`<span>${mine?'Spin to find out which club or country you draft from.':'Waiting for '+esc(p.name)+' to spin the wheel.'}</span>`;
  $('#chArea').hidden=!chOn||!c||(S.posOn&&!c.pos);if(chOn)chDraw(S.challenges,c&&c.ch?S.challenges.indexOf(c.ch):-1);
@@ -690,22 +786,26 @@ function aiSchedule(){clearTimeout(aiTimer);if(S.online||S.done||$('#game').hidd
 /* Main position first. Second position only if nobody left has an open spot as their main one. */
 function aiChoose(p){const c=S.cur,open_=p.squad.map((v,i)=>v?null:i).filter(i=>i!=null),slots=S.sel!=null?[S.sel]:open_;
  const taken=new Set(S.players.flatMap(q=>q.squad).filter(Boolean).map(plain)),target=S.budget?moneyLeft(p)/open_.length:0;
- const free=squadOf(c).filter(x=>!taken.has(plain(x[0]))&&(!S.budget||priceOf(x[0])<=maxSpend(p)));
+ const open2=squadOf(c).filter(x=>!taken.has(plain(x[0]))&&(!S.budget||priceOf(x[0])<=maxSpend(p)));
+ const check=c.ch&&(S.challenges||[]).length>1?CHECKS[c.ch]:null,meets=check?open2.filter(x=>check(x[0])):open2;
+ const canSpin=p.rr>0&&(S.rrAny||S.t%S.players.length==0);
+ if(check&&!meets.length&&canSpin&&open2.length)return{respin:true};
+ const free=meets.length?meets:open2,note=!c.ch||c.ch=='Free pick'?'':!CHECKS[c.ch]?' It cannot check your own challenges.':meets.length?` Meets "${c.ch}".`:` Nobody left could be shown to meet "${c.ch}".`;
  const tier=(match,fit)=>free.flatMap(x=>slots.filter(i=>match(x,p.slots[i])).map(i=>{const cost=priceOf(x[0]);return{name:x[0],slot:i,cost,fit,score:cost-(S.budget?.6*Math.max(0,cost-1.5*target):0)}}));
  let all=tier((x,t)=>fitOf(x[0],t)=='main','main');
  if(!all.length)all=tier((x,t)=>fitOf(x[0],t)=='second','second');
- if(!all.length){if(p.rr>0&&(S.rrAny||S.t%S.players.length==0)&&free.length)return{respin:true};   /* nobody suits an open spot */
+ if(!all.length){if(canSpin&&free.length)return{respin:true};   /* nobody suits an open spot */
   all=tier((x,t)=>posOf(x[0])[0].some(c=>(NEAR[t]||[]).includes(c)),'near');
   if(!all.length)all=tier(()=>true,'none')}
  if(!all.length)return{name:`${c.n} squad player ${S.t+1}`,slot:slots[0]};
  all.sort((a,b)=>b.score-a.score||Math.random()-.5);
- return all[p.ai=='hard'?0:Math.floor(Math.random()*Math.min(10,all.length))]}
-function aiStep(){if(S.online||S.done||$('#game').hidden||!S.players[who()].ai)return;if(S.busy)return aiSchedule();
+ return{...all[p.ai=='hard'?0:Math.floor(Math.random()*Math.min(10,all.length))],note}}
+function aiStep(){if(S.online||S.done||$('#game').hidden||!S.players[who()].ai)return;if(S.busy||![SQUADS.club,POS,TRAITS].every(d=>Object.keys(d).length))return aiSchedule();
  const p=S.players[who()],c=S.cur,ready=c&&(!S.posOn||c.pos)&&(!((S.challenges||[]).length>1)||c.ch);
  if(!ready)return $('#spinBtn').onclick();
- const m=aiChoose(p);if(m.respin){$('#aiMsg').textContent=`${p.name} re-spins: nobody from ${c.n} suits an open spot.`;return $('#reroll').onclick()}
+ const m=aiChoose(p);if(m.respin){$('#aiMsg').textContent=`${p.name} re-spins: nobody from ${c.n} suits an open spot and the challenge.`;return $('#reroll').onclick()}
  const team=c.n,slot=p.slots[m.slot];S.sel=m.slot;place(m.name);
- $('#aiMsg').textContent=`${p.name} picked ${m.name} (${team}) for ${slot}`+({main:`: main position, fame ${m.cost}.`,second:`: second position, fame ${m.cost}.`,near:': closest role, nobody fitted exactly.',none:': nobody suited the open spots.'}[m.fit]||'.')}
+ $('#aiMsg').textContent=`${p.name} picked ${m.name} (${team}) for ${slot}`+({main:`: main position, fame ${m.cost}.`,second:`: second position, fame ${m.cost}.`,near:': closest role, nobody fitted exactly.',none:': nobody suited the open spots.'}[m.fit]||'.')+(m.note||'')}
 
 $('#spinBtn').onclick=async()=>{
  if(S.online){if(S.done)return leaveRoom();return olSpin()}
@@ -850,7 +950,7 @@ function startOnline(st){$('#resume').hidden=true;$('#gameBack').hidden=$('#game
  $('#setup').hidden=true;$('#toss').hidden=true;onState(st);olPoll()}
 function leaveLocal(note,keep){$('#gameBack').hidden=$('#gameExit').hidden=false;$('#editModal').hidden=true;$('#presets').hidden=true;OL.roomWheel=null;fillSetupPreset();$('#endModal').hidden=true;OL.endHide=false;clearTimeout(OL.timer);const id=OL.id;OL.id=null;if(!keep)clearSess();S.online=false;S.done=false;S.busy=false;OL.phase=null;
  $('#game').hidden=true;$('#lobby').hidden=true;$('#toss').hidden=true;$('#setup').hidden=false;$('#spinBtn').hidden=false;$('#autoBtn').hidden=true;$('#gameLeave').hidden=true;setConn('');
- if(keep&&id)$('#onCode').value=id;const m=$('#olmsg');m.style.color='var(--red)';m.textContent=note||'';gate()}
+ if(keep&&id)$('#onCode').value=id;const m=$('#olmsg');m.style.color='var(--red)';m.textContent=note||'';gate();if(restoreMatch())homeTab('local')}
 async function leaveRoom(){const id=OL.id;try{await post('leave')}catch(e){}leaveLocal();if(id)$('#onCode').value=id}
 /* closing the tab/app or navigating away leaves the room, which closes it for everyone.
    keepalive lets the request finish while the page is going away. A page restored from the back/forward cache
@@ -1027,7 +1127,7 @@ $('#tabFriends').hidden=!HAS_API;
 $('#onName').addEventListener('change',()=>{try{localStorage.setItem('sd_name',$('#onName').value.trim())}catch(e){}});
 
 /* ---------- screen flow: sign in (or guest) -> lobby hub -> room -> game ---------- */
-const SCREENS=['setup','lobby','toss','game','presets'];
+const SCREENS=['setup','lobby','toss','game','presets','budgetPage','challengePage'];
 function gate(){const need=HAS_API&&!AC.tok&&!GUEST&&!OL.id,me=AC.me;
  $('#auth').hidden=!need;
  if(need){for(const x of SCREENS)$('#'+x).hidden=true;$('#endModal').hidden=true;$('#editModal').hidden=true}
@@ -1058,4 +1158,5 @@ $('#install').onclick=async()=>{if(!DEF)return;DEF.prompt();try{await DEF.userCh
 addEventListener('appinstalled',()=>{DEF=null;$('#install').hidden=true;netState()});
 netState();
 if('serviceWorker' in navigator&&HAS_API)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+if(!new URLSearchParams(location.search).get('room')&&restoreMatch())homeTab('local');
 </script></body></html>
