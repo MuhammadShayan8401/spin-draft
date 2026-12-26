@@ -64,6 +64,8 @@ textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}
 #rsTeams{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}#rsTeams .rsTeam{margin:0}
 .rsTeam h3{display:flex;justify-content:space-between}.rsTeam ul{list-style:none;padding:0;margin:0}.rsTeam li{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
 .rsTeam em{font-style:normal;opacity:.7;width:3em}.rsTeam span{flex:1}.rsTeam i{font-style:normal}
+.labScroll{overflow-x:auto}.labScroll table{width:100%;border-collapse:collapse;font-size:.9rem}.labScroll td,.labScroll th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}.labScroll tr.on{color:var(--gold);font-weight:700}
+.labBar{display:flex;align-items:center;gap:8px;margin:4px 0}.labBar span{width:9em;font-size:.85rem}.labBar div{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.labBar i{display:block;height:100%;background:var(--gold)}.labBar b{min-width:3.5em;text-align:right}
 #reel{max-width:440px;margin:0 auto;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:2px solid var(--line);border-radius:18px}
 #reelArt{width:62%;height:62%;display:flex;align-items:center;justify-content:center}
 #reelArt img{width:100%;height:100%;object-fit:contain}
@@ -369,8 +371,8 @@ input,select{background:#0a0e14}
  <div id="mAi" hidden><p class="sub2">The last player in your list is the computer.</p>
  <label class="chk" hidden><input type="checkbox" id="aiOn"><span class="ct"><b>Play against the computer</b><small>The last player in your list is controlled by the computer. Single device only.</small></span></label>
  <select id="aiLevel" aria-label="Computer level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert (looks ahead)</option><option value="star">Star Chaser</option><option value="bargain">Bargain Hunter</option><option value="blocker">Blocker</option><option value="learner">Learner (copies you)</option></select>
- <p class="hint" id="aiLearned"></p>
- <details><summary>How the computer decides</summary><p class="hint">It only considers players whose main position fits, then second positions. <b>Easy</b> picks from the ten most valuable, <b>Medium</b> takes the most valuable. <b>Hard</b> plans the budget by position, blocks opponents and re-spins weak teams. <b>Expert</b> also finishes the draft many times in its head and takes the pick that wins most often. <b>Star Chaser</b> ignores saving, <b>Bargain Hunter</b> protects money, <b>Blocker</b> takes what you need. <b>Learner</b> is a small model trained on your picks, kept only in this browser. All of them try to meet built-in challenges.</p></details>
+ <p class="hint" id="aiLearned"></p><button class="alt" type="button" id="openLab">Open AI Lab</button>
+ <details><summary>How the computer decides</summary><p class="hint">It only considers players whose main position fits, then second positions. <b>Easy</b> picks from the ten most valuable, <b>Medium</b> takes the most valuable. <b>Hard</b> plans the budget by position, blocks opponents and re-spins weak teams. <b>Expert</b> also finishes the draft many times in its head, including to decide a re-spin, and takes the pick that wins most often. <b>Star Chaser</b> ignores saving, <b>Bargain Hunter</b> protects money, <b>Blocker</b> takes what you need. <b>Learner</b> is a small model trained on your picks, kept only in this browser. All of them try to meet built-in challenges.</p></details>
  </div>
  <div id="mBudget" hidden>
  <label for="budgetSel">Draft mode</label>
@@ -478,6 +480,20 @@ input,select{background:#0a0e14}
  <div class="btns"><button class="go" type="button" id="rsAgain">Rematch</button><button class="alt" type="button" id="rsHome">Home</button></div>
 </section>
 
+<section id="labPage" class="card" hidden aria-labelledby="labT">
+ <p class="eyebrow">AI Lab</p><h2 id="labT">Inside the computer opponent</h2>
+ <button class="alt" type="button" id="labBack">← Back</button>
+ <h3>Why this pick</h3><div id="labWhy"></div>
+ <h3>What the learner knows about you</h3><div id="labLearn"></div><button class="alt" type="button" id="labReset">Reset learner</button>
+ <h3>Level against level</h3>
+ <label for="labA">Player A</label><select id="labA"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert</option><option value="star">Star Chaser</option><option value="bargain">Bargain Hunter</option><option value="blocker">Blocker</option><option value="learner">Learner</option></select>
+ <label for="labB">Player B</label><select id="labB"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert</option><option value="star">Star Chaser</option><option value="bargain">Bargain Hunter</option><option value="blocker">Blocker</option><option value="learner">Learner</option></select>
+ <label for="labBudget">Budget</label><select id="labBudget"><option value="0">None</option><option value="80">80</option><option value="100">100</option></select>
+ <label for="labGames">Matches</label><select id="labGames"><option>20</option><option selected>50</option><option>200</option></select>
+ <div class="btns"><button class="go" type="button" id="labGo">Run matches</button><button class="alt" type="button" id="labStop">Stop</button></div>
+ <div id="labOut" aria-live="polite"></div>
+</section>
+
 <section id="toss" class="card" hidden>
  <h2>Who picks first?</h2>
  <p class="sub" id="tossHint"></p>
@@ -508,7 +524,7 @@ input,select{background:#0a0e14}
    <div id="reel" aria-hidden="true"><div id="reelArt"></div><div id="reelName"></div></div>
    <div id="chArea" hidden><div class="wrap"><div class="ptr"></div><canvas id="chWheel" width="460" height="460" aria-hidden="true"></canvas></div><ol id="chList"></ol></div>
    <div id="res" aria-live="polite"></div>
-   <p id="aiMsg" class="hint" aria-live="polite"></p>
+   <p id="aiMsg" class="hint" aria-live="polite"></p><button class="alt" type="button" id="gameWhy" hidden>Why that pick?</button>
    <button class="go" id="spinBtn" style="margin-top:0"></button>
    <button class="alt" id="autoBtn" hidden></button>
    <button class="alt" id="voteBtn" hidden>Vote and scoreboard</button>
@@ -760,7 +776,7 @@ function dropMatch(){try{localStorage.removeItem(SAVE)}catch(e){}}
 function restoreMatch(){let m=null;try{m=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
  if(!m||!Array.isArray(m.players)||!m.players.every(q=>Array.isArray(q.squad)&&Array.isArray(q.slots))||!Array.isArray(m.order)||!Array.isArray(m.labs))return false;
  S=m;$('#resume').hidden=false;return true}
-function render(){renderGame();wallets();saveMatch();aiSchedule();
+function render(){renderGame();wallets();saveMatch();$('#gameWhy').hidden=!!S.online||!S.players.some(q=>q.ai);aiSchedule();
  if(!$('#resultPage').hidden){if(S.done)$('#game').hidden=true;else $('#resultPage').hidden=true}
  else if(S.done&&!S.online&&!S.resultShown&&!$('#game').hidden){S.resultShown=true;showResults()}}
 
@@ -1147,7 +1163,7 @@ $('#tabFriends').hidden=!HAS_API;
 $('#onName').addEventListener('change',()=>{try{localStorage.setItem('sd_name',$('#onName').value.trim())}catch(e){}});
 
 /* ---------- screen flow: sign in (or guest) -> lobby hub -> room -> game ---------- */
-const SCREENS=['setup','lobby','toss','game','presets','budgetPage','challengePage','resultPage'];
+const SCREENS=['setup','lobby','toss','game','presets','budgetPage','challengePage','resultPage','labPage'];
 function gate(){const need=HAS_API&&!AC.tok&&!GUEST&&!OL.id,me=AC.me;
  $('#auth').hidden=!need;
  if(need){for(const x of SCREENS)$('#'+x).hidden=true;$('#endModal').hidden=true;$('#editModal').hidden=true}
@@ -1181,4 +1197,5 @@ if('serviceWorker' in navigator&&HAS_API)addEventListener('load',()=>navigator.s
 if(!new URLSearchParams(location.search).get('room')&&restoreMatch())homeTab('local');
 </script>
 <script src="/ai.js"></script>
+<script src="/lab.js"></script>
 </body></html>

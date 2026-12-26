@@ -1,6 +1,7 @@
 /* The computer opponent. Loaded after the game script and shares its globals.
    Levels: easy, medium, hard, expert (looks ahead), three personalities, and learner (copies your picks). */
 const SKIP = 'Skipped';
+const AI = { last: null, quiet: false }; // what the AI Lab shows
 const factorOf = f => f == 'main' ? 1 : f == 'second' ? .8 : .5;
 
 /* ---- what a team offers ---- */
@@ -70,6 +71,8 @@ function aiLearn(p, slot, name) {
   const chosen = options.findIndex(x => x.k == plain(name));
   if (chosen < 0 || options.length < 2) return;
   const X = options.map(x => features(x.name, t, taken, list)), z = X.map(dot), top = Math.max(...z);
+  const rank = z.filter(v => v > z[chosen]).length; // 0 = the model would have chosen the same
+  BRAIN.log = [...(BRAIN.log || []), [rank == 0 ? 1 : 0, rank < 3 ? 1 : 0, 1 / options.length, Math.min(3, options.length) / options.length]].slice(-200);
   const e = z.map(v => Math.exp(v - top)), sum = e.reduce((a, b) => a + b, 0);
   for (let i = 0; i < FEATURES; i++) BRAIN.w[i] += .05 * (X[chosen][i] - X.reduce((s, x, k) => s + x[i] * e[k] / sum, 0));
   BRAIN.n++;
@@ -80,21 +83,23 @@ function aiNote() { const el = $('#aiLearned'); if (el) el.textContent = `Learne
 
 /* ---- look ahead: finish the draft many times with random spins and count wins ---- */
 const seatAt = t => { const keep = S.t; S.t = t; const s = who(); S.t = keep; return s; };
-function rollout(move, me) {
+const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function rollout(move, me, seed, team) {
+  const rnd = seeded(seed);
   const sq = S.players.map(q => ({ slots: q.slots, open: openSlots(q), score: strength(q), money: S.budget ? moneyLeft(q) : Infinity, clubs: q.squad.reduce((o, v) => { if (v && v != SKIP) for (const c of tr(v).c || []) o[c] = (o[c] || 0) + 1; return o; }, {}), links: links(q) }));
   const taken = takenNow(), teams = S.labs.map(pool_).filter(l => l.length), n = S.players.length;
   const give = (s, x, slot) => { const q = sq[s]; q.score += x.v * factorOf(fitAt(x, q.slots[slot])); q.money -= x.v; q.open.splice(q.open.indexOf(slot), 1); taken.add(x.k);
     for (const c of tr(x.name).c || []) { q.links += q.clubs[c] || 0; q.clubs[c] = (q.clubs[c] || 0) + 1; } };
   give(me, move.x, move.slot);
-  let list = pool_(S.cur);
+  let list = team || pool_(S.cur);
   for (let t = S.t + 1, guard = 0; sq.some(q => q.open.length) && guard < 200; t++, guard++) {
-    if (t % n == 0 || !list.length) list = teams[Math.random() * teams.length | 0];
+    if (t % n == 0 || !list.length) list = teams[rnd() * teams.length | 0];
     const s = seatAt(t), q = sq[s]; if (!q.open.length) continue;
     const cap = q.money - 3 * (q.open.length - 1);
     let pick = null, slot = null, val = -1;
     for (const x of list) { // quick, slightly noisy greedy pick
       if (x.v <= val) break; if (taken.has(x.k) || x.v > cap) continue;
-      for (const i of q.open) { const f = fitAt(x, q.slots[i]); if (!f) continue; const v = x.v * factorOf(f) * (.7 + Math.random() * .6); if (v > val) { val = v; pick = x; slot = i; } }
+      for (const i of q.open) { const f = fitAt(x, q.slots[i]); if (!f) continue; const v = x.v * factorOf(f) * (.7 + rnd() * .6); if (v > val) { val = v; pick = x; slot = i; } }
     }
     if (pick) give(s, pick, slot); else { q.score += 1.5; q.money -= 3; q.open.pop(); }
   }
@@ -105,6 +110,38 @@ function rollout(move, me) {
 /* team-mates this pick would add (the tie-breaker) */
 const linkGain = (p, name) => p.squad.reduce((n, v) => n + (v && v != SKIP ? (tr(v).c || []).filter(c => (tr(name).c || []).includes(c)).length : 0), 0);
 var PARW = 0, BLOCKW = .3, LINKW = .15, SPINW = .7;
+
+const distinctIn = (all, me) => { const seen = new Set(); return all.filter(m => { const k = `${m.name}|${S.players[me].slots[m.slot]}`; return !seen.has(k) && seen.add(k); }); };
+/* successive halving: try many candidates briefly, then spend more simulations on the better half */
+function search(all, me) {
+  const distinct = distinctIn(all, me); // two empty CM spots are the same choice
+  let left = [...new Set([...distinct.slice(0, 7), ...[...distinct].sort((a, b) => b.cost - a.cost).slice(0, 3)])];
+  const base = Math.random() * 1e9 | 0;
+  for (const m of left) { m.total = 0; m.runs = 0; }
+  for (const upTo of [50, 150, 400]) {
+    for (const m of left) for (; m.runs < upTo; m.runs++) { m.total += rollout(m, me, base + m.runs); }
+    left.sort((a, b) => (b.total / b.runs + b.score / 15000) - (a.total / a.runs + a.score / 15000));
+    left = left.slice(0, Math.max(2, Math.ceil(left.length / 2)));
+  }
+  left[0].picked = true;
+  return true;
+}
+
+var RESPIN_MARGIN = .03;
+/* how good is a re-spin? try several other teams, each with its most sensible pick */
+function respinWins(p, slots, taken, me) {
+  const teams = S.labs.filter(l => l.n != S.cur.n || l.k != S.cur.k).map(pool_).filter(l => l.length);
+  let total = 0, runs = 0;
+  for (let n = 0; n < 8 && teams.length; n++) {
+    const list = teams[Math.random() * teams.length | 0];
+    let move = null;
+    for (const x of list) { if (taken.has(x.k) || (S.budget && x.v > maxSpend(p))) continue;
+      for (const slot of slots) { const f = fitAt(x, p.slots[slot]); if (!f) continue; const score = x.v * factorOf(f); if (!move || score > move.score) move = { x, slot, score }; } }
+    if (!move) continue;
+    for (let k = 0; k < 60; k++, runs++) total += rollout(move, me, n * 1000 + k, list);
+  }
+  return runs ? total / runs : 0;
+}
 
 /* ---- the decision ---- */
 function aiChoose(p) {
@@ -140,19 +177,16 @@ function aiChoose(p) {
   all.sort((a, b) => b.score - a.score || Math.random() - .5);
   let best = all[level == 'easy' ? Math.floor(Math.random() * Math.min(10, all.length)) : 0];
 
-  if (level == 'expert' && all.length > 1) { // try the strongest candidates many times each
-    const me = who(), shortlist = [...all.slice(0, 6), ...[...all].sort((a, b) => b.cost - a.cost).slice(0, 3)];
-    let top = -Infinity;
-    for (const m of new Set(shortlist)) { let total = 0; for (let k = 0; k < 150; k++) total += rollout(m, me);
-      total += m.score / 100; // the Hard score breaks near-equal results
-      if (total > top) { top = total; best = m; } }
-  }
+  if (level == 'expert' && all.length > 1) search(all, who()) && (best = all.find(m => m.picked));
   // re-spin when this team is clearly worse than a typical spin
-  if ((level == 'hard' || level == 'expert' || level == 'star') && canSpin && openSlots(p).length > 2) {
+  if (level == 'expert' && canSpin && best.runs && openSlots(p).length > 1 && respinWins(p, slots, taken, who()) > best.total / best.runs + RESPIN_MARGIN)
+    return { respin: true, weak: true };
+  if ((level == 'hard' || level == 'star') && canSpin && openSlots(p).length > 2) {
     const types = slots.map(i => p.slots[i]), like = outlook(types, taken);
     const usual = Math.max(...types.map(t => Math.min(like[t] || 0, S.budget ? maxSpend(p) : 99)));
     if (best.cost * factorOf(best.fit) < (level == 'star' ? 1 : SPINW) * usual) return { respin: true, weak: true };
   }
+  if (!AI.quiet) AI.last = { level, team: c.n, pick: best.name, rows: distinctIn([best, ...all], who()).slice(0, 8).map(m => ({ name: m.name, pos: p.slots[m.slot], value: m.cost, fit: m.fit, score: Math.round(m.score * 10) / 10, win: m.runs ? Math.round(100 * m.total / m.runs) : null, runs: m.runs || 0 })) };
   return { name: best.name, slot: best.slot, cost: best.cost, fit: best.fit, note };
 }
 aiNote();
