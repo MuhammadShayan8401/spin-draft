@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const PUB = path.join(__dirname, '..', 'public');
-const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+const html = require('./page');
 
 test('manifest is installable and its icons exist', () => {
   const m = JSON.parse(fs.readFileSync(path.join(PUB, 'manifest.webmanifest'), 'utf8'));

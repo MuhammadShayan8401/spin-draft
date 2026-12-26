@@ -364,10 +364,11 @@ test('simultaneous requests cannot overwrite each other (room lock)', async () =
   assert.equal(st.players.length, 5); // nobody was lost
 });
 
-test('formations match the frontend', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
-  const grab = (name) => new Function('return ' + html.match(new RegExp(`const ${name}=(\\{.*?\\});`, 's'))[1])();
-  assert.deepEqual(grab('FORM'), R.FORM);
+test('the server and the page share one set of rules', () => {
+  const RULES = require('../public/js/rules.js');
+  assert.equal(R.FORM, RULES.FORM);
+  assert.match(require('./page'), /const \{CLUBS:CLUB_NAMES,NATIONS:NAT_NAMES,FORM\}=RULES/);
+  assert.equal(RULES.maxSpend({ messi: 25 }, 80, ['Messi', ...Array(10).fill(null)]), 80 - 25 - 3 * 9);
 });
 
 test('every formation is a valid XI: 11 slots, one GK, GK in the last row', () => {
@@ -474,7 +475,7 @@ test('built-in teams are plain names; there is no player data', () => {
   }
   const root = path.join(__dirname, '..');
   for (const f of ['data', 'tools', 'lib/data.js', 'api/players.js', 'api/meta.js']) assert.ok(!fs.existsSync(path.join(root, f)), f + ' should be gone');
-  const html = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8');
+  const html = require('./page');
   assert.ok(!/api\/players|datalist|Allow all-time legends/.test(html));
 });
 
@@ -599,7 +600,7 @@ test('wheel preset: needs at least 2 teams for the chosen wheel type, and surviv
 });
 
 test('wheel preset page is wired into the app', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const html = require('./page');
   for (const id of ['presets', 'preset', 'presetEdit', 'lobPreset', 'lobPresetEdit', 'pList', 'pNew', 'pUse', 'pClubs', 'pNats']) assert.match(html, new RegExp(`id="${id}"`), id);
   assert.match(html, /S\.wheel=wheelOf\(\$\('#preset'\)\.value\)/);
 });

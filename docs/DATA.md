@@ -10,6 +10,10 @@
 
 `scripts/build_game_data.py` writes all five and stops without writing if the squads look broken. Do not edit the JSON by hand.
 
+`scripts/check_data.py` then blocks publishing on duplicate players, odd squad sizes, anyone in `scripts/data/retired.csv`, missing
+values or more than 10% missing positions. It warns about veterans and smaller gaps. It only knows a player has retired if they are
+listed in `retired.csv`, so add names there.
+
 ## Updating
 The **Update player data** workflow runs on 10 February and 10 September, or manually from the Actions tab. It commits to the
 repository, so pull before your next change. GitHub can disable schedules on inactive public repositories.

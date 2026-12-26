@@ -3,6 +3,11 @@
 ## Unreleased
 ### Added
 - Project documentation.
+- Shared rate limits for sign-up, login, room creation and joining.
+- Browser tests, CI, a local development server and player data checks.
+
+### Changed
+- The page is split into a stylesheet and feature scripts, with shared rules in `js/rules.js`.
 
 ## 2.0.0
 The version in `package.json`. Changes not yet tagged as separate releases:

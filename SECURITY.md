@@ -7,9 +7,9 @@ Please do not open a public issue for a security problem. Use **Report a vulnera
 ## In place
 Passwords are hashed with scrypt and a per-user salt. Session tokens are stored hashed and expire after 30 days.
 Spins and picks in online rooms are validated by the server.
+Sign-up, login, room creation and joining are rate limited per address.
 
 ## Known gaps
-- Sign-up and room creation are not rate limited.
-- The failed-login limit is kept per server instance and per username, so it resets on restart and can lock out another user.
+- Limits are per address, so someone with many addresses can get around them, and people sharing one network share them.
 - Players cannot change their password or delete their account.
 - There is no privacy policy yet. One is needed before inviting the public to create accounts.

@@ -34,6 +34,7 @@ jobs:
         if: steps.legends.outcome == 'success' || steps.squads.outcome == 'success'
         run: |
           python scripts/build_game_data.py
+          python scripts/check_data.py
           npm test
       - name: Save the changes
         run: |

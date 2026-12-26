@@ -14,25 +14,28 @@ Play on one device, against the computer, or online with friends. It installs as
 
 ## Quick start
 
-Requires Node 20 or newer. There are no runtime packages to install.
+Requires Node 20 or newer. The game has no runtime packages; the browser tests use Playwright.
 
 ```bash
-npm test
-npx vercel dev     # game and API at http://localhost:3000
+npm ci
+npm run dev        # game and API at http://localhost:3000
+npm test           # unit tests
+npx playwright install chromium
+npm run test:e2e   # browser tests
 ```
 
-Without Redis settings, local rooms are kept in memory. To publish, follow [DEPLOY.md](DEPLOY.md).
+The local server keeps rooms and accounts in memory. To publish, follow [DEPLOY.md](DEPLOY.md).
 
 ## Project layout
 
 | Path | Contents |
 |---|---|
-| `public/` | The game: page, computer opponent (`ai.js`), AI Lab (`lab.js`), service worker, data files, images |
+| `public/` | The game: page, `css/`, feature scripts in `js/`, computer opponent (`ai.js`), AI Lab (`lab.js`), service worker, data |
 | `api/` | Vercel serverless functions |
 | `lib/` | Room rules, accounts, routes and storage |
 | `scripts/` | Player data pipeline (Python) |
-| `tests/` | Server and service worker tests |
-| `.github/workflows/` | Scheduled player data update |
+| `tests/` | Unit tests, and browser tests in `tests/e2e/` |
+| `.github/workflows/` | CI and the scheduled player data update |
 
 ## Documentation
 

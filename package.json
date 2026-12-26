@@ -3,8 +3,15 @@
   "private": true,
   "version": "2.0.0",
   "description": "Spin Draft XI: static game + Vercel serverless API",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test",
+    "dev": "node scripts/dev-server.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
   }
 }

@@ -2,6 +2,9 @@
 
 JSON in and out. Errors are `{"error": "..."}` with a 4xx or 5xx status. Request bodies over 20 kB are rejected.
 
+Rate limits return `429`: per address, 5 sign-ups and 20 new rooms an hour, 60 joins per 10 minutes and 30 logins per 10 minutes;
+8 login attempts per username and address per 10 minutes (cleared by a correct password).
+
 ## Rooms
 Room secrets: send `token` in the POST body; polls send the `X-Room-Token` header.
 
