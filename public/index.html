@@ -60,6 +60,10 @@ textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}
 .wal{border:2px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.wal.on{border-color:var(--gold)}
 .wal b{font-size:2rem;line-height:1;color:var(--gold)}.wal i{display:block;height:6px;border-radius:3px;background:var(--gold)}
 #bpList{list-style:none;padding:0;max-height:340px;overflow:auto}#bpList li{display:flex;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}#bpList span{flex:1}#bpList em{font-style:normal;opacity:.7}
+.rsTeam{border:2px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}.rsTeam.top{border-color:var(--gold)}
+#rsTeams{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}#rsTeams .rsTeam{margin:0}
+.rsTeam h3{display:flex;justify-content:space-between}.rsTeam ul{list-style:none;padding:0;margin:0}.rsTeam li{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.rsTeam em{font-style:normal;opacity:.7;width:3em}.rsTeam span{flex:1}.rsTeam i{font-style:normal}
 #reel{max-width:440px;margin:0 auto;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:2px solid var(--line);border-radius:18px}
 #reelArt{width:62%;height:62%;display:flex;align-items:center;justify-content:center}
 #reelArt img{width:100%;height:100%;object-fit:contain}
@@ -466,6 +470,13 @@ input,select{background:#0a0e14}
  <div class="btns"><button class="go" type="button" id="cpLocal">Play on this device</button><button type="button" id="cpOnline">Play online</button><button class="alt" type="button" id="cpBack">← Back</button></div>
 </section>
 
+<section id="resultPage" class="card" hidden aria-labelledby="rsT">
+ <p class="eyebrow">Match result</p><h2 id="rsT"></h2><p class="sub2" id="rsWhy"></p>
+ <div id="rsTeams"></div>
+ <p class="hint">Rating: each player's value, in full for their main position, 80% for a second position and 50% otherwise. ✓ main position · ~ second · ✗ out of position.</p>
+ <div class="btns"><button class="go" type="button" id="rsAgain">Rematch</button><button class="alt" type="button" id="rsHome">Home</button></div>
+</section>
+
 <section id="toss" class="card" hidden>
  <h2>Who picks first?</h2>
  <p class="sub" id="tossHint"></p>
@@ -676,12 +687,12 @@ $('#resume').onclick=()=>{$('#setup').hidden=true;$('#game').hidden=false;render
 
 $('#start').onclick=()=>{const paused=!$('#resume').hidden,old=S;S={...S};const keep=msg=>{S=old;$('#setMsg').textContent=msg};
  S.respins=+$('#rrN').value;S.rrAny=$('#rrAnyOn').checked;S.players=[...document.querySelectorAll('#names input')].map((e,i)=>({name:e.value.trim()||'Player '+(i+1),color:PAL[i],squad:Array(11).fill(null),rr:S.respins,...mk(document.querySelectorAll('#names .pf')[i].value)}));
- S.src=$('#src').value;S.posOn=$('#posOn').checked;S.snake=$('#snake').checked;S.used=[];S.last=null;S.noRepeat=$('#noRepOn').checked;S.squadOnly=$('#squadOn').checked;S.era=$('#eraSel').value;S.budget=+$('#budgetSel').value;$('#aiMsg').textContent='';if($('#aiOn').checked){const q=S.players[S.players.length-1];q.ai=$('#aiLevel').value;q.name='Computer'}S.wheel=wheelOf($('#preset').value);S.challenges=chValue('ch');if($('#chSel').value=='mine'&&!S.challenges.length)return keep('Write at least 2 challenges, one per line.');$('#setMsg').textContent='';if(pool().length<2)return keep('The wheel needs at least 2 teams. Choose a bigger preset or another wheel type.');if(S.noRepeat&&pool().length<3)return keep('"No repeat in a row" needs at least 3 teams on the wheel.');S.t=0;S.heldCh=null;S.cur=null;S.sel=null;S.done=false;S.busy=false;
+ S.src=$('#src').value;S.posOn=$('#posOn').checked;S.snake=$('#snake').checked;S.used=[];S.last=null;S.noRepeat=$('#noRepOn').checked;S.squadOnly=$('#squadOn').checked;S.era=$('#eraSel').value;S.budget=+$('#budgetSel').value;S.toss=$('#tossOn').checked;$('#aiMsg').textContent='';if($('#aiOn').checked){const q=S.players[S.players.length-1];q.ai=$('#aiLevel').value;q.name='Computer'}S.wheel=wheelOf($('#preset').value);S.challenges=chValue('ch');if($('#chSel').value=='mine'&&!S.challenges.length)return keep('Write at least 2 challenges, one per line.');$('#setMsg').textContent='';if(pool().length<2)return keep('The wheel needs at least 2 teams. Choose a bigger preset or another wheel type.');if(S.noRepeat&&pool().length<3)return keep('"No repeat in a row" needs at least 3 teams on the wheel.');S.t=0;S.heldCh=null;S.cur=null;S.sel=null;S.done=false;S.busy=false;
  if(paused){if(!confirm('Start a new match? The one you paused will be lost.'))return keep('');$('#resume').hidden=true}
  S.order=S.players.map((_,i)=>i);if($('#tossOn').checked)openToss();else begin()};
-function begin(){$('#setup').hidden=true;$('#toss').hidden=true;$('#game').hidden=false;newLabels();S.view=who();render()}
+function begin(){S.resultShown=false;$('#setup').hidden=true;$('#toss').hidden=true;$('#game').hidden=false;newLabels();S.view=who();render()}
 
-function endUI(){if(!S.done){OL.endHide=false;OL.resShown=false}
+function endUI(){if(!S.done){OL.endHide=false;OL.resShown=false;$('#resultPage').hidden=true}
  if(S.online&&S.done&&S.vote&&S.vote.result&&!OL.resShown){OL.resShown=true;OL.endHide=false}/* the result is in: show it once, even if the popup was closed */
  $('#endModal').hidden=!(S.online&&S.done&&!OL.endHide);$('#voteBtn').hidden=!(S.online&&S.done);
  if(!$('#endModal').hidden){$('#endMsg').textContent='';$('#newGame').disabled=false;voteUI()}
@@ -689,8 +700,25 @@ function endUI(){if(!S.done){OL.endHide=false;OL.resShown=false}
  scoreUI()}
 /* End verdict: each pick scores its fame (the Budget price) times position fit; highest total wins. */
 function strength(p){let total=0;p.squad.forEach((n,i)=>{if(!n||n=='Skipped')return;const f=fitOf(n,p.slots[i]);total+=priceOf(n)*(f=='main'?1:f=='second'?.8:.5)});return Math.round(total)}
+/* results screen */
+const factor=f=>f=='main'?1:f=='second'?.8:.5;
+function showResults(){const P=S.players,score=P.map(strength),best=Math.max(...score),win=P.filter((_,i)=>score[i]==best);
+ const rows=p=>p.slots.map((t,i)=>{const n=p.squad[i],ok=n&&n!='Skipped',f=ok?fitOf(n,t):'';return{t,n:ok?n:'—',ok,f,v:ok?priceOf(n):0}});
+ const info=p=>{const l=rows(p).filter(r=>r.ok),top=[...l].sort((a,b)=>b.v*factor(b.f)-a.v*factor(a.f))[0];return{top,main:l.filter(r=>r.f=='main').length,out:l.filter(r=>!r.f).length}};
+ $('#rsT').textContent=P.length<2?'Draft complete':win.length>1?'Draw: '+joinNames(win.map(x=>x.name)):win[0].name+' wins';
+ const w=info(win[0]);$('#rsWhy').textContent=w.top?`${win.length>1?win[0].name+': ':''}${w.main} players in their main position, and the best pick was ${w.top.n} (value ${w.top.v}).`:'';
+ $('#rsTeams').innerHTML=[...P.keys()].sort((a,b)=>score[b]-score[a]).map(i=>{const p=P[i],x=info(p);return`<div class="rsTeam${score[i]==best?' top':''}"><h3>${esc(p.name)} <b>${score[i]}</b></h3><p class="hint">${x.main} main position, ${x.out} out of position${S.budget?` · spent ${S.budget-Math.max(0,moneyLeft(p))} of ${S.budget}`:''}</p><ul>${rows(p).map(r=>`<li><em>${r.t}</em><span>${esc(r.n)}</span><i>${!r.ok?'':r.f=='main'?'✓':r.f?'~':'✗'}</i><b>${r.ok?r.v:''}</b></li>`).join('')}</ul></div>`}).join('');
+ $('#rsAgain').hidden=!!S.online;$('#rsHome').textContent=S.online?'Back to match':'Home';
+ $('#endModal').hidden=true;if(S.online)OL.endHide=true;$('#game').hidden=true;$('#resultPage').hidden=false;scrollTo(0,0)}
+function rematch(){$('#resultPage').hidden=true;$('#game').hidden=true;
+ for(const p of S.players){p.squad=Array(11).fill(null);p.rr=S.respins}
+ S.used=[];S.last=null;S.t=0;S.cur=null;S.sel=null;S.heldCh=null;S.done=false;S.busy=false;S.order=S.players.map((_,i)=>i);$('#aiMsg').textContent='';
+ if(S.toss)openToss();else begin()}
+$('#rsAgain').onclick=rematch;
+$('#rsHome').onclick=()=>{$('#resultPage').hidden=true;if(S.online){$('#game').hidden=false;render()}else toSetup(false)};
+$('#res').addEventListener('click',e=>{if(e.target.closest('.seeRes'))showResults()});
 function verdictHTML(){const P=S.players;if(!S.done||P.length<2)return'';const s=P.map(strength),best=Math.max(...s),w=P.filter((_,i)=>s[i]==best);
- return`<h3>${w.length>1?'Draw: '+esc(joinNames(w.map(x=>x.name))):esc(w[0].name)+' wins'}</h3><p>${[...P.keys()].sort((a,b)=>s[b]-s[a]).map(i=>esc(P[i].name)+' '+s[i]).join(' · ')}</p><p class="hint">Team rating: player fame × position fit.</p>`}
+ return`<h3>${w.length>1?'Draw: '+esc(joinNames(w.map(x=>x.name))):esc(w[0].name)+' wins'}</h3><p>${[...P.keys()].sort((a,b)=>s[b]-s[a]).map(i=>esc(P[i].name)+' '+s[i]).join(' · ')}</p><p class="hint">Team rating: player value × position fit.</p><button type="button" class="seeRes">Match results</button>`}
 const joinNames=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 /* vote for the best XI, and the scoreboard (kept across New games while the room stays open) */
 function voteUI(){const v=S.vote,P=S.players;if(!v){$('#voteBox').innerHTML='';$('#board').innerHTML='';return}
@@ -727,7 +755,9 @@ function dropMatch(){try{localStorage.removeItem(SAVE)}catch(e){}}
 function restoreMatch(){let m=null;try{m=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
  if(!m||!Array.isArray(m.players)||!m.players.every(q=>Array.isArray(q.squad)&&Array.isArray(q.slots))||!Array.isArray(m.order)||!Array.isArray(m.labs))return false;
  S=m;$('#resume').hidden=false;return true}
-function render(){renderGame();wallets();saveMatch();aiSchedule()}
+function render(){renderGame();wallets();saveMatch();aiSchedule();
+ if(!$('#resultPage').hidden){if(S.done)$('#game').hidden=true;else $('#resultPage').hidden=true}
+ else if(S.done&&!S.online&&!S.resultShown&&!$('#game').hidden){S.resultShown=true;showResults()}}
 
 /* budget mode page */
 /* each mode shows only its own settings, and switches the others off */
@@ -948,7 +978,7 @@ $('#onCreate').onclick=()=>enterRoom('create');$('#onJoin').onclick=()=>enterRoo
 $('#onCode').addEventListener('keydown',e=>{if(e.key=='Enter')enterRoom('join')});
 function startOnline(st){$('#resume').hidden=true;$('#gameBack').hidden=$('#gameExit').hidden=true;OL.ver=null;OL.spinSeen=null;OL.phase=null;OL.key='';OL.lastT=-1;OL.chain=Promise.resolve();S.online=true;S.busy=false;S.sel=null;S.cur=null;
  $('#setup').hidden=true;$('#toss').hidden=true;onState(st);olPoll()}
-function leaveLocal(note,keep){$('#gameBack').hidden=$('#gameExit').hidden=false;$('#editModal').hidden=true;$('#presets').hidden=true;OL.roomWheel=null;fillSetupPreset();$('#endModal').hidden=true;OL.endHide=false;clearTimeout(OL.timer);const id=OL.id;OL.id=null;if(!keep)clearSess();S.online=false;S.done=false;S.busy=false;OL.phase=null;
+function leaveLocal(note,keep){$('#resultPage').hidden=true;$('#gameBack').hidden=$('#gameExit').hidden=false;$('#editModal').hidden=true;$('#presets').hidden=true;OL.roomWheel=null;fillSetupPreset();$('#endModal').hidden=true;OL.endHide=false;clearTimeout(OL.timer);const id=OL.id;OL.id=null;if(!keep)clearSess();S.online=false;S.done=false;S.busy=false;OL.phase=null;
  $('#game').hidden=true;$('#lobby').hidden=true;$('#toss').hidden=true;$('#setup').hidden=false;$('#spinBtn').hidden=false;$('#autoBtn').hidden=true;$('#gameLeave').hidden=true;setConn('');
  if(keep&&id)$('#onCode').value=id;const m=$('#olmsg');m.style.color='var(--red)';m.textContent=note||'';gate();if(restoreMatch())homeTab('local')}
 async function leaveRoom(){const id=OL.id;try{await post('leave')}catch(e){}leaveLocal();if(id)$('#onCode').value=id}
@@ -1127,7 +1157,7 @@ $('#tabFriends').hidden=!HAS_API;
 $('#onName').addEventListener('change',()=>{try{localStorage.setItem('sd_name',$('#onName').value.trim())}catch(e){}});
 
 /* ---------- screen flow: sign in (or guest) -> lobby hub -> room -> game ---------- */
-const SCREENS=['setup','lobby','toss','game','presets','budgetPage','challengePage'];
+const SCREENS=['setup','lobby','toss','game','presets','budgetPage','challengePage','resultPage'];
 function gate(){const need=HAS_API&&!AC.tok&&!GUEST&&!OL.id,me=AC.me;
  $('#auth').hidden=!need;
  if(need){for(const x of SCREENS)$('#'+x).hidden=true;$('#endModal').hidden=true;$('#editModal').hidden=true}
