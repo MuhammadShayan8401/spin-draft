@@ -27,8 +27,13 @@ test('the computer takes its turn and the AI Lab opens', async ({ page }) => {
   await start(page, 'ai');
   await takeTurn(page);
   await expect(page.locator('#aiMsg')).toContainText('Computer picked', { timeout: 30000 });
+  // open the Lab while the computer is in the middle of its next spin: the button must still work
+  await page.waitForFunction(() => S.busy);
   await page.locator('#gameWhy').click();
   await expect(page.locator('#labWhy')).toContainText('took');
+  await page.waitForFunction(() => !S.busy);
+  await expect(page.locator('#labPage')).toBeVisible();
+  await expect(page.locator('#game')).toBeHidden();
   await page.locator('#labBack').click();
   await expect(page.locator('#game')).toBeVisible();
   expect(errors).toEqual([]);

@@ -61,5 +61,5 @@ $('#labStop').onclick = () => { labRun++; };
 let labFrom = 'setup';
 function openLab(from) { labFrom = from; $('#' + from).hidden = true; $('#labPage').hidden = false; labWhy(); labLearner(); scrollTo(0, 0); }
 $('#openLab').onclick = () => openLab('setup');
-$('#gameWhy').onclick = () => { if (!S.busy) openLab('game'); };
+$('#gameWhy').onclick = () => openLab('game'); // allowed mid-spin: the spin finishes behind the Lab
 $('#labBack').onclick = () => { labRun++; $('#labPage').hidden = true; $('#' + labFrom).hidden = false; if (labFrom == 'game') render(); };
