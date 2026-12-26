@@ -368,8 +368,9 @@ input,select{background:#0a0e14}
  <select id="src"><option value="both">Clubs and countries</option><option value="club">Clubs only</option><option value="nat">Countries only</option></select>
  <div id="mAi" hidden><p class="sub2">The last player in your list is the computer.</p>
  <label class="chk" hidden><input type="checkbox" id="aiOn"><span class="ct"><b>Play against the computer</b><small>The last player in your list is controlled by the computer. Single device only.</small></span></label>
- <select id="aiLevel" aria-label="Computer level"><option value="easy">Computer: easy</option><option value="hard">Computer: hard</option></select>
- <details><summary>How the computer decides</summary><p class="hint">It only considers players whose main position matches an open spot, and turns to second positions only when there are none. If neither exists, it re-spins, or takes the closest role if it can't re-spin. Among those it ranks by fame (the Budget price); with a budget, expensive picks lose points so money lasts. Hard takes the top score; easy picks randomly from the top ten. It first keeps only players who meet a built-in challenge; it cannot check challenges you write yourself. It is a scoring rule, not a trained model.</p></details>
+ <select id="aiLevel" aria-label="Computer level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert (looks ahead)</option><option value="star">Star Chaser</option><option value="bargain">Bargain Hunter</option><option value="blocker">Blocker</option><option value="learner">Learner (copies you)</option></select>
+ <p class="hint" id="aiLearned"></p>
+ <details><summary>How the computer decides</summary><p class="hint">It only considers players whose main position fits, then second positions. <b>Easy</b> picks from the ten most valuable, <b>Medium</b> takes the most valuable. <b>Hard</b> plans the budget by position, blocks opponents and re-spins weak teams. <b>Expert</b> also finishes the draft many times in its head and takes the pick that wins most often. <b>Star Chaser</b> ignores saving, <b>Bargain Hunter</b> protects money, <b>Blocker</b> takes what you need. <b>Learner</b> is a small model trained on your picks, kept only in this browser. All of them try to meet built-in challenges.</p></details>
  </div>
  <div id="mBudget" hidden>
  <label for="budgetSel">Draft mode</label>
@@ -473,7 +474,7 @@ input,select{background:#0a0e14}
 <section id="resultPage" class="card" hidden aria-labelledby="rsT">
  <p class="eyebrow">Match result</p><h2 id="rsT"></h2><p class="sub2" id="rsWhy"></p>
  <div id="rsTeams"></div>
- <p class="hint">Rating: each player's value, in full for their main position, 80% for a second position and 50% otherwise. ✓ main position · ~ second · ✗ out of position.</p>
+ <p class="hint">Level ratings go to the XI with more club links. Rating: each player's value, in full for their main position, 80% for a second position and 50% otherwise. ✓ main position · ~ second · ✗ out of position.</p>
  <div class="btns"><button class="go" type="button" id="rsAgain">Rematch</button><button class="alt" type="button" id="rsHome">Home</button></div>
 </section>
 
@@ -702,11 +703,12 @@ function endUI(){if(!S.done){OL.endHide=false;OL.resShown=false;$('#resultPage')
 function strength(p){let total=0;p.squad.forEach((n,i)=>{if(!n||n=='Skipped')return;const f=fitOf(n,p.slots[i]);total+=priceOf(n)*(f=='main'?1:f=='second'?.8:.5)});return Math.round(total)}
 /* results screen */
 const factor=f=>f=='main'?1:f=='second'?.8:.5;
-function showResults(){const P=S.players,score=P.map(strength),best=Math.max(...score),win=P.filter((_,i)=>score[i]==best);
+function showResults(){const P=S.players,score=P.map(strength),best=Math.max(...score),win=winners();
  const rows=p=>p.slots.map((t,i)=>{const n=p.squad[i],ok=n&&n!='Skipped',f=ok?fitOf(n,t):'';return{t,n:ok?n:'—',ok,f,v:ok?priceOf(n):0}});
  const info=p=>{const l=rows(p).filter(r=>r.ok),top=[...l].sort((a,b)=>b.v*factor(b.f)-a.v*factor(a.f))[0];return{top,main:l.filter(r=>r.f=='main').length,out:l.filter(r=>!r.f).length}};
  $('#rsT').textContent=P.length<2?'Draft complete':win.length>1?'Draw: '+joinNames(win.map(x=>x.name)):win[0].name+' wins';
  const w=info(win[0]);$('#rsWhy').textContent=w.top?`${win.length>1?win[0].name+': ':''}${w.main} players in their main position, and the best pick was ${w.top.n} (value ${w.top.v}).`:'';
+ if(score.filter(v=>v==best).length>1&&win.length==1)$('#rsWhy').textContent=`Ratings were level, so club links decided it: ${links(win[0])} pairs of team-mates.`;
  $('#rsTeams').innerHTML=[...P.keys()].sort((a,b)=>score[b]-score[a]).map(i=>{const p=P[i],x=info(p);return`<div class="rsTeam${score[i]==best?' top':''}"><h3>${esc(p.name)} <b>${score[i]}</b></h3><p class="hint">${x.main} main position, ${x.out} out of position${S.budget?` · spent ${S.budget-Math.max(0,moneyLeft(p))} of ${S.budget}`:''}</p><ul>${rows(p).map(r=>`<li><em>${r.t}</em><span>${esc(r.n)}</span><i>${!r.ok?'':r.f=='main'?'✓':r.f?'~':'✗'}</i><b>${r.ok?r.v:''}</b></li>`).join('')}</ul></div>`}).join('');
  $('#rsAgain').hidden=!!S.online;$('#rsHome').textContent=S.online?'Back to match':'Home';
  $('#endModal').hidden=true;if(S.online)OL.endHide=true;$('#game').hidden=true;$('#resultPage').hidden=false;scrollTo(0,0)}
@@ -717,7 +719,10 @@ function rematch(){$('#resultPage').hidden=true;$('#game').hidden=true;
 $('#rsAgain').onclick=rematch;
 $('#rsHome').onclick=()=>{$('#resultPage').hidden=true;if(S.online){$('#game').hidden=false;render()}else toSetup(false)};
 $('#res').addEventListener('click',e=>{if(e.target.closest('.seeRes'))showResults()});
-function verdictHTML(){const P=S.players;if(!S.done||P.length<2)return'';const s=P.map(strength),best=Math.max(...s),w=P.filter((_,i)=>s[i]==best);
+const links=p=>{const n={};for(const v of p.squad)if(v&&v!='Skipped')for(const c of tr(v).c||[])n[c]=(n[c]||0)+1;return Object.values(n).reduce((s,k)=>s+k*(k-1)/2,0)};
+/* equal ratings are settled by how many pairs of picks shared a wheel club */
+function winners(){const s=S.players.map(strength),best=Math.max(...s),tied=S.players.filter((_,i)=>s[i]==best),l=Math.max(...tied.map(links));return tied.filter(p=>links(p)==l)}
+function verdictHTML(){const P=S.players;if(!S.done||P.length<2)return'';const s=P.map(strength),w=winners();
  return`<h3>${w.length>1?'Draw: '+esc(joinNames(w.map(x=>x.name))):esc(w[0].name)+' wins'}</h3><p>${[...P.keys()].sort((a,b)=>s[b]-s[a]).map(i=>esc(P[i].name)+' '+s[i]).join(' · ')}</p><p class="hint">Team rating: player value × position fit.</p><button type="button" class="seeRes">Match results</button>`}
 const joinNames=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 /* vote for the best XI, and the scoreboard (kept across New games while the room stays open) */
@@ -814,26 +819,10 @@ let aiTimer=0;
 function aiSchedule(){clearTimeout(aiTimer);if(S.online||S.done||$('#game').hidden||!S.players[who()].ai)return;
  $('#spinBtn').hidden=true;$('#pick').hidden=true;aiTimer=setTimeout(aiStep,900)}
 /* Main position first. Second position only if nobody left has an open spot as their main one. */
-function aiChoose(p){const c=S.cur,open_=p.squad.map((v,i)=>v?null:i).filter(i=>i!=null),slots=S.sel!=null?[S.sel]:open_;
- const taken=new Set(S.players.flatMap(q=>q.squad).filter(Boolean).map(plain)),target=S.budget?moneyLeft(p)/open_.length:0;
- const open2=squadOf(c).filter(x=>!taken.has(plain(x[0]))&&(!S.budget||priceOf(x[0])<=maxSpend(p)));
- const check=c.ch&&(S.challenges||[]).length>1?CHECKS[c.ch]:null,meets=check?open2.filter(x=>check(x[0])):open2;
- const canSpin=p.rr>0&&(S.rrAny||S.t%S.players.length==0);
- if(check&&!meets.length&&canSpin&&open2.length)return{respin:true};
- const free=meets.length?meets:open2,note=!c.ch||c.ch=='Free pick'?'':!CHECKS[c.ch]?' It cannot check your own challenges.':meets.length?` Meets "${c.ch}".`:` Nobody left could be shown to meet "${c.ch}".`;
- const tier=(match,fit)=>free.flatMap(x=>slots.filter(i=>match(x,p.slots[i])).map(i=>{const cost=priceOf(x[0]);return{name:x[0],slot:i,cost,fit,score:cost-(S.budget?.6*Math.max(0,cost-1.5*target):0)}}));
- let all=tier((x,t)=>fitOf(x[0],t)=='main','main');
- if(!all.length)all=tier((x,t)=>fitOf(x[0],t)=='second','second');
- if(!all.length){if(canSpin&&free.length)return{respin:true};   /* nobody suits an open spot */
-  all=tier((x,t)=>posOf(x[0])[0].some(c=>(NEAR[t]||[]).includes(c)),'near');
-  if(!all.length)all=tier(()=>true,'none')}
- if(!all.length)return{name:`${c.n} squad player ${S.t+1}`,slot:slots[0]};
- all.sort((a,b)=>b.score-a.score||Math.random()-.5);
- return{...all[p.ai=='hard'?0:Math.floor(Math.random()*Math.min(10,all.length))],note}}
 function aiStep(){if(S.online||S.done||$('#game').hidden||!S.players[who()].ai)return;if(S.busy||![SQUADS.club,POS,TRAITS].every(d=>Object.keys(d).length))return aiSchedule();
  const p=S.players[who()],c=S.cur,ready=c&&(!S.posOn||c.pos)&&(!((S.challenges||[]).length>1)||c.ch);
  if(!ready)return $('#spinBtn').onclick();
- const m=aiChoose(p);if(m.respin){$('#aiMsg').textContent=`${p.name} re-spins: nobody from ${c.n} suits an open spot and the challenge.`;return $('#reroll').onclick()}
+ const m=aiChoose(p);if(m.respin){$('#aiMsg').textContent=`${p.name} re-spins: ${m.weak?`nobody from ${c.n} is strong enough`:`nobody from ${c.n} suits an open spot and the challenge`}.`;return $('#reroll').onclick()}
  const team=c.n,slot=p.slots[m.slot];S.sel=m.slot;place(m.name);
  $('#aiMsg').textContent=`${p.name} picked ${m.name} (${team}) for ${slot}`+({main:`: main position, fame ${m.cost}.`,second:`: second position, fame ${m.cost}.`,near:': closest role, nobody fitted exactly.',none:': nobody suited the open spots.'}[m.fit]||'.')+(m.note||'')}
 
@@ -925,6 +914,7 @@ function place(nm){const p=S.players[who()];nm=nm.trim().replace(/\s+/g,' ');
  const strict=strictList(S.cur);if(strict){const hit=strict.find(x=>plain(x[0])==plain(nm));if(!hit){$('#msg').textContent=`Choose a name from the ${S.cur.n} list.`;return}nm=hit[0]}
  if(S.players.some(q=>q.squad.some(v=>v&&plain(v)==plain(nm)))){$('#msg').textContent=nm+' is already drafted. Pick someone else.';return}
  if(S.budget&&priceOf(nm)>maxSpend(p)){$('#msg').textContent=`${nm} costs ${priceOf(nm)}. You can spend ${maxSpend(p)} on this pick.`;return}
+ if(!p.ai&&!S.online&&typeof aiLearn=='function')aiLearn(p,S.sel,nm);
  p.squad[S.sel]=nm;S.t++;S.cur=S.t%S.players.length?{n:S.cur.n,k:S.cur.k}:null;S.sel=null;newLabels();S.view=S.t>=11*S.players.length?0:who();render()}
 $('#add').onclick=()=>place($('#pn').value);
 $('#pitch').addEventListener('click',e=>{const ed=e.target.closest('.ed');if(ed){openEdit(+ed.dataset.p,+ed.dataset.i);return}const b=e.target.closest('.sl.open');if(b){S.sel=+b.dataset.i;render()}});
@@ -1189,4 +1179,6 @@ addEventListener('appinstalled',()=>{DEF=null;$('#install').hidden=true;netState
 netState();
 if('serviceWorker' in navigator&&HAS_API)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 if(!new URLSearchParams(location.search).get('room')&&restoreMatch())homeTab('local');
-</script></body></html>
+</script>
+<script src="/ai.js"></script>
+</body></html>
