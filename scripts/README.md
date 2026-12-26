@@ -14,4 +14,4 @@ Optional:
 - `python scripts/fetch_legends.py` refreshes the all-time lists (rarely needed).
 - `python scripts/fetch_transfers.py summer 2027` saves that window's moves to a CSV for reference. The game does not read it.
 
-Sources: Wikipedia and Wikidata. The first `players.csv` also used nationalities from an EA FC 26 player list.
+See [docs/DATA.md](../docs/DATA.md) for the files and their limits, and [NOTICE.md](../NOTICE.md) for sources.

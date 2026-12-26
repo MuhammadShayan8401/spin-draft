@@ -4,8 +4,7 @@
 Vercel project:  public/ (game)  +  api/ (functions)  +  Upstash Redis (online rooms only)
 ```
 The single-device game needs nothing but Vercel. **Online rooms** need a small Redis database, because
-serverless functions forget everything between requests (step 2). There is no player data to build or host:
-players type the names they pick.
+serverless functions forget everything between requests (step 2). Player data ships as static files (see docs/DATA.md).
 
 ## 1. Deploy to Vercel
 1. Push this repo to GitHub.
@@ -15,7 +14,7 @@ players type the names they pick.
 
 ## Changing the default teams
 Edit the two lists in `lib/teams.js` **and** `CLUB_NAMES` / `NAT_NAMES` at the top of the script in `public/index.html`
-(the page uses its own copy so it works offline). Players can also add any team in the page's Wheel presets screen.
+(the page uses its own copy so it works offline). The data pipeline and `ai.js` have their own team lists too. Players can also add any team in the page's Wheel presets screen.
 
 ## 2. Online rooms: add Redis (free)
 1. In the Vercel project: **Storage** (or Marketplace) -> **Upstash for Redis** -> create a free database
@@ -37,7 +36,7 @@ The game is a PWA (`public/manifest.webmanifest` + `public/sw.js`). After one vi
 - **iPhone / iPad (Safari):** Share -> **Add to Home Screen**.
 - It then opens with no connection and the single-device game works. The page is cached. Online rooms are disabled offline (the buttons grey out and the page says so).
 - After you deploy a new version, open the app once online; the update shows on the next launch.
-- If you change `sw.js` caching or the precache list, bump `VERSION` in `public/sw.js` so old caches are removed.
+- Bump `VERSION` in `public/sw.js` when you change cache-first files or the precache list (see docs/ARCHITECTURE.md).
 
 ## Local run
 ```
