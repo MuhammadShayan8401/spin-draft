@@ -21,10 +21,12 @@
   <ol class="steps"><li><b>1</b>Spin a club or country</li><li><b>2</b>Pick one of its players</li><li><b>3</b>Vote for the best XI</li></ol>
  </div>
  <div class="card authCard">
-  <p class="eyebrow">Player sign in</p>
-  <h2>Get on the team sheet</h2>
+  <h2>Start playing</h2>
   <p id="authInvite" hidden></p>
   <p class="sub2">A free account lets you add friends and invite them to your room with one tap.</p>
+  <button class="go" id="guestBtn" type="button">Play now as a guest</button>
+  <p class="fh">No account needed to play on this device or to join a room with a code.</p>
+  <details id="acMore"><summary>Log in or create an account</summary>
   <div id="acOut">
    <div class="seg" role="tablist" aria-label="Account"><button type="button" role="tab" id="tabLogin" aria-selected="true">Log in</button><button type="button" role="tab" id="tabReg" aria-selected="false">Create account</button></div>
    <label for="acUser">Username</label><input id="acUser" maxlength="20" placeholder="e.g. messi10" autocapitalize="none" autocomplete="username" spellcheck="false" aria-describedby="acUH">
@@ -34,9 +36,7 @@
    <p class="fh" id="acPH"></p>
    <button class="go" id="acSubmit" type="button" style="margin-top:8px">Log in</button>
   </div>
-  <div class="or">or</div>
-  <button class="alt go" id="guestBtn" type="button" style="margin-top:0">Continue as guest</button>
-  <p class="fh">Guests can play on this device or join a room with a code. Friends and invites need an account.</p>
+  </details>
  </div>
 </section>
 
@@ -44,11 +44,10 @@
  <aside class="card profile" aria-label="Your player card">
   <p class="eyebrow">Player card</p>
   <div class="who2"><span id="acAv"></span><div class="who"><b id="acMe"></b><small id="acSub"></small></div></div>
-  <label for="onName">Name shown in rooms</label>
-  <input id="onName" maxlength="24" placeholder="Your name" autocomplete="nickname">
   <div class="btns"><button class="alt" id="acLogout" type="button">Log out</button><button class="goLogin" id="guestLogin" type="button" hidden>Log in or sign up</button></div>
  </aside>
  <div class="hubMain">
+  <button class="go" type="button" id="resume" hidden>Resume your match</button>
   <div class="card"><p class="eyebrow">Game mode</p>
    <div id="modes" role="group" aria-label="Game mode">
     <button type="button" data-mode="classic" aria-pressed="true"><b>Classic</b><small>Spin and draft</small></button>
@@ -57,11 +56,13 @@
     <button type="button" data-mode="ai" aria-pressed="false"><b>Vs computer</b><small>This device only</small></button>
    </div>
   </div>
-  <div class="seg homeTabs" role="tablist" aria-label="Where do you want to play?"><button type="button" role="tab" id="tabOnline" aria-selected="true">Play online</button><button type="button" role="tab" id="tabFriends" aria-selected="false">Friends<span class="pill" id="tabFrBadge" hidden></span></button><button type="button" role="tab" id="tabLocal" aria-selected="false">This device</button></div>
+  <div class="seg homeTabs" role="tablist" aria-label="Where do you want to play?"><button type="button" role="tab" id="tabLocal" aria-selected="false">This device</button><button type="button" role="tab" id="tabOnline" aria-selected="true">Play online</button><button type="button" role="tab" id="tabFriends" aria-selected="false">Friends<span class="pill" id="tabFrBadge" hidden></span></button></div>
   <div id="onSec" class="card">
    <p class="eyebrow">Play online</p><h2>Enter a room</h2>
    <p class="sub2" id="onHint">Everyone plays on their own phone. Create a room and share its code, or join a friend's room with their code.</p>
    <div id="acInv"></div>
+  <label for="onName">Name shown in rooms</label>
+  <input id="onName" maxlength="24" placeholder="Your name" autocomplete="nickname">
    <div id="onBox" class="actions">
     <div class="act"><h3>Host a match</h3><p>Create a room, then pick your formation, the wheel and the rules inside.</p><button class="go" id="onCreate" type="button">Create a room</button></div>
     <div class="act"><h3>Join a friend</h3><p>Got a room code or an invite? Drop the code in here.</p><div class="row3"><input id="onCode" maxlength="8" placeholder="e.g. K7M2QX" aria-label="Room code" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="onJoin" type="button">Join room</button></div></div>
@@ -89,9 +90,9 @@
  <select id="src"><option value="both">Clubs and countries</option><option value="club">Clubs only</option><option value="nat">Countries only</option></select>
  <div id="mAi" hidden><p class="sub2">The last player in your list is the computer.</p>
  <label class="chk" hidden><input type="checkbox" id="aiOn"><span class="ct"><b>Play against the computer</b><small>The last player in your list is controlled by the computer. Single device only.</small></span></label>
+ <label for="aiLevel">Difficulty</label>
  <select id="aiLevel" aria-label="Computer level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert (looks ahead)</option><option value="star">Star Chaser</option><option value="bargain">Bargain Hunter</option><option value="blocker">Blocker</option><option value="learner">Learner (copies you)</option></select>
- <p class="hint" id="aiLearned"></p><button class="alt" type="button" id="openLab">Open AI Lab</button>
- <details><summary>How the computer decides</summary><p class="hint">It only considers players whose main position fits, then second positions. <b>Easy</b> picks from the ten most valuable, <b>Medium</b> takes the most valuable. <b>Hard</b> plans the budget by position, blocks opponents and re-spins weak teams. <b>Expert</b> also finishes the draft many times in its head, including to decide a re-spin, and takes the pick that wins most often. <b>Star Chaser</b> ignores saving, <b>Bargain Hunter</b> protects money, <b>Blocker</b> takes what you need. <b>Learner</b> is a small model trained on your picks, kept only in this browser. All of them try to meet built-in challenges.</p></details>
+ <details><summary>About the computer</summary><p class="hint">It only considers players whose main position fits, then second positions. <b>Easy</b> picks from the ten most valuable, <b>Medium</b> takes the most valuable. <b>Hard</b> plans the budget by position, blocks opponents and re-spins weak teams. <b>Expert</b> also finishes the draft many times in its head, including to decide a re-spin, and takes the pick that wins most often. <b>Star Chaser</b> ignores saving, <b>Bargain Hunter</b> protects money, <b>Blocker</b> takes what you need. <b>Learner</b> is a small model trained on your picks, kept only in this browser. All of them try to meet built-in challenges.</p> <p class="hint" id="aiLearned"></p><button class="alt" type="button" id="openLab">Open AI Lab</button></details>
  </div>
  <div id="mBudget" hidden>
  <label for="budgetSel">Draft mode</label>
@@ -120,7 +121,6 @@
  <label class="chk"><input type="checkbox" id="rrAnyOn"><span class="ct"><b>Re-spin on any pick</b><small>Use a re-spin on any of your picks, not only the first of a round.</small></span></label>
  </details>
  <p id="setMsg" role="status"></p>
- <button class="alt go" type="button" id="resume" hidden>Resume match</button>
  <button class="go" id="start" style="margin-top:6px">Start the draft</button>
   </div>
  </div>
@@ -239,7 +239,7 @@
 </section>
 
 <section id="game" hidden>
- <div id="bar"></div><div id="wallets" hidden></div><p id="score" hidden></p><p id="conn" hidden></p><div class="btns"><button class="alt" type="button" id="gameBack">← Back</button><button class="alt" type="button" id="gameExit">Exit match</button><button class="alt" id="gameLeave" hidden>Exit room</button></div>
+ <div id="bar"></div><div id="wallets" hidden></div><p id="score" hidden></p><p id="conn" hidden></p><div class="btns"><button class="alt" type="button" id="gameBack">← Menu</button><button class="alt" type="button" id="gameExit">Quit match</button><button class="alt" id="gameLeave" hidden>Exit room</button></div>
  <div class="grid">
   <div class="card">
    <div id="reel" aria-hidden="true"><div id="reelArt"></div><div id="reelName"></div></div>
@@ -250,7 +250,7 @@
    <button class="alt" id="autoBtn" hidden></button>
    <button class="alt" id="voteBtn" hidden>Vote and scoreboard</button>
    <div id="pick" hidden>
-    <div id="plist"></div><div class="row2"><div><label for="pn">Search or type a player's name</label><input id="pn" autocomplete="off" placeholder="Type a name"></div>
+    <div id="spots" role="group" aria-label="Spot to fill"></div><div id="plist"></div><div class="row2"><div><label for="pn">Search or type a player's name</label><input id="pn" autocomplete="off" placeholder="Type a name"></div>
     <div><label for="slot">Position</label><select id="slot"></select></div></div>
     <p id="msg"></p>
     <div class="btns"><button id="add">Confirm pick</button><button class="alt" id="reroll"></button></div>
@@ -286,6 +286,7 @@
 <script src="/js/online.js"></script>
 <script src="/js/account.js"></script>
 <script src="/js/app.js"></script>
+<script src="/js/flow.js"></script>
 <script src="/ai.js"></script>
 <script src="/lab.js"></script>
 </body></html>
