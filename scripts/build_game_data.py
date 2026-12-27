@@ -14,6 +14,7 @@ def read(name):
     return pd.read_csv(DATA / name, encoding='utf-8-sig').fillna('')
 
 squads = read('players.csv')
+squads['player'] = squads['player'].str.replace('\u0391', 'A')   # a Greek capital alpha typed for A
 squads['club'] = squads['club'].replace('Atletico', 'Atlético')
 squads = squads[~squads['player'].isin(NOT_CURRENT)].copy()
 left_out = squads['club'].str.contains(r'Nassr|Inter Miami', case=False)   # players at clubs we exclude
@@ -79,11 +80,12 @@ for data in (current, legends):            # every listed player gets a value
 # Order of trust: positions.csv (checked by hand), then the current squad page, then the legends file.
 EXACT = [('goalkeeper', ['GK']), ('left[- ](wing[- ])?back', ['LB']), ('right[- ](wing[- ])?back', ['RB']),
          ('cent(re|er|ral)[- ]?(back|half|defender)|sweeper', ['CB']),
-         ('defensive midfield|wing half', ['CDM']), ('attacking midfield|playmaker', ['CAM']),
+         ('defensive midfield', ['CDM']), ('attacking midfield|playmaker', ['CAM']),
          ('central[- ]midfield', ['CM']), ('left midfield', ['LM']), ('right midfield', ['RM']), ('wide midfield', ['LM', 'RM']),
          ('left wing', ['LW', 'LM']), ('right wing', ['RW', 'RM']), ('wing', ['LW', 'RW']), ('second striker', ['ST', 'CAM']),
          ('striker|cent(re|er)[- ]forward', ['ST'])]
-BROAD = {'forward': ['ST'], 'midfielder': ['CM'], 'defender': ['CB'],
+# 'wing half' is an old term the source also uses for wingers, so it only counts as general midfield
+BROAD = {'forward': ['ST'], 'midfielder': ['CM'], 'wing half': ['CM'], 'defender': ['CB'],
          'full-back': ['LB', 'RB'], 'wing-back': ['LB', 'RB']}   # vague labels count only if nothing exact
 
 def slots(label):
@@ -102,10 +104,28 @@ for data in (current, legends):
 
 checked = {key(r.name_): (r.main.split(';'), [s for s in r.second.split(';') if s])
            for r in read('positions.csv').rename(columns={'name': 'name_'}).itertuples()}
+# Ordered positions for active players (ratings.csv, from the EA FC list): first is the main one.
+CODE = {'GK': 'GK', 'CB': 'CB', 'LB': 'LB', 'RB': 'RB', 'LWB': 'LWB', 'RWB': 'RWB', 'CDM': 'CDM', 'CM': 'CM', 'CAM': 'CAM',
+        'LM': 'LM', 'RM': 'RM', 'LW': 'LW', 'RW': 'RW', 'ST': 'ST', 'CF': 'ST'}
+LINE = {'GK': 0, 'CB': 1, 'LB': 1, 'RB': 1, 'LWB': 1, 'RWB': 1, 'CDM': 2, 'CM': 2, 'CAM': 2, 'LM': 2, 'RM': 2, 'LW': 3, 'RW': 3, 'ST': 3}
+rated = {r.player: [CODE[c] for c in str(r.positions).split(';') if c in CODE] for r in read('ratings.csv').itertuples()}
+
+def plausible(codes, past, now):
+    """A same-named modern player must not overwrite a retired one: the lines of the pitch have to agree."""
+    if now:
+        return True
+    old = {LINE[c] for row in past for label in row for c in slots(label) or BROAD.get(label.lower(), [])}
+    new = LINE[codes[0]]
+    return not old or any(abs(new - line) == 0 for line in old) or (new in (2, 3) and old & {2, 3})
+
 positions = {}
 for name, (now, past) in listed.items():
     if name in checked:
         positions[name] = list(checked[name])
+        continue
+    codes = rated.get(name)
+    if codes and (codes[0] == 'GK') == any('oalkeeper' in x for row in now + past for x in row) and plausible(codes, past, now):
+        positions[name] = [codes[:1], codes[1:]]
         continue
     if now:                                    # squad pages list the main position first
         labels = now[0]
@@ -136,6 +156,16 @@ for squad in current['club'].values():
 for r in read('traits.csv').itertuples():      # hand-checked, wins over the above
     if r.born: trait(r.player)['y'] = int(r.born)
     if r.foot: trait(r.player)['f'] = r.foot
+
+# Wing-back spots (3-5-2, 5-3-2): full-backs and wide midfielders can fill them.
+for main, second in positions.values():
+    for wing, back, wide in (('LWB', 'LB', 'LM'), ('RWB', 'RB', 'RM')):
+        if wing in main or wing in second:
+            continue
+        if back in main:
+            main.append(wing)
+        elif back in second or wide in main:
+            second.append(wing)
 
 for name, data in (('players.json', current), ('legends.json', legends), ('prices.json', prices), ('traits.json', traits), ('positions.json', positions)):
     (PUBLIC / name).write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
