@@ -1,17 +1,5 @@
 /* User flow: the things that join the screens together. Loaded after the screens' own scripts. */
 
-/* 1. Picking: the first open spot is chosen for you; tap another spot on the pitch to change it */
-{
-  const draw = render;
-  render = function () {
-    draw();
-    if (!$('#pick').hidden && S.sel == null) {
-      const p = S.players[who()], i = p.squad.findIndex((v, j) => !v && (!S.posOn || p.slots[j] == S.cur.pos));
-      if (i >= 0) { S.sel = i; draw(); }
-    }
-  };
-}
-
 /* 2. Vs computer: show which seat the computer takes */
 function markComputerSeat() {
   const rows = [...document.querySelectorAll('#names .nf input')];

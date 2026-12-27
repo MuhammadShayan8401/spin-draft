@@ -3,7 +3,7 @@
 ## A turn
 1. Spin. The shuffle lands on a club or country. The same team is used for everyone in that round.
 2. If switched on, spin the position wheel and then the challenge wheel.
-3. Tap an empty spot on your pitch, choose a player from the list (or type a name) and confirm.
+3. Choose a player from the list (or type a name). He goes to his position; tap another empty spot to move him. Confirm.
 
 A team that has been spun leaves the wheel until all teams have come up. A pick cannot be edited, and a player can be drafted only once.
 
