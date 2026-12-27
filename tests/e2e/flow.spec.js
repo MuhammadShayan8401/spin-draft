@@ -12,8 +12,8 @@ test('a new player reaches a first pick without scrolling to the pitch, and back
   await page.locator('#tossOn').uncheck();
   await page.locator('#start').click();
   await page.locator('#spinBtn').click();
-  await expect(page.locator('#spots [aria-pressed=true]')).toBeVisible({ timeout: 20000 });
-  await expect(page.locator('#squad .pl').first()).toBeVisible();
+  await expect(page.locator('#squad .pl').first()).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('.sl.open.on')).toHaveCount(1);
   await page.goBack();
   await expect(page.locator('#setup')).toBeVisible();
   await expect(page.locator('#resume')).toBeVisible();

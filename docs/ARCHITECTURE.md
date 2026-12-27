@@ -21,7 +21,7 @@ global scope and **load order matters** (see the end of `index.html`):
 | `js/presets.js`, `modes.js`, `players.js` | Wheel presets, modes and budget, pick lists |
 | `js/match.js`, `computer.js` | Results, navigation, computer turns |
 | `js/online.js`, `account.js`, `app.js` | Rooms, accounts, home screen and install |
-| `js/flow.js` | Spot chips, computer seat, phone back button |
+| `js/flow.js` | Preselected spot, computer seat, phone back button |
 | `ai.js`, `lab.js` | Computer opponent and AI Lab |
 
  A single-device match runs entirely in the browser.

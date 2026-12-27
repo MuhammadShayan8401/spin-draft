@@ -1,14 +1,6 @@
 /* User flow: the things that join the screens together. Loaded after the screens' own scripts. */
 
-/* 1. Picking: an open spot is chosen for you, and can be changed without scrolling to the pitch */
-function drawSpots() {
-  const box = $('#spots');
-  if ($('#pick').hidden || !S.players) { box.innerHTML = ''; return; }
-  const p = S.players[who()], seen = new Set();
-  const open_ = p.slots.map((t, i) => ({ t, i })).filter(({ t, i }) => !p.squad[i] && (!S.posOn || t == S.cur.pos));
-  box.innerHTML = open_.filter(({ t }) => !seen.has(t) && seen.add(t))
-    .map(({ t, i }) => `<button type="button" data-i="${i}" aria-pressed="${S.sel != null && p.slots[S.sel] == t}">${t}</button>`).join('');
-}
+/* 1. Picking: the first open spot is chosen for you; tap another spot on the pitch to change it */
 {
   const draw = render;
   render = function () {
@@ -17,10 +9,8 @@ function drawSpots() {
       const p = S.players[who()], i = p.squad.findIndex((v, j) => !v && (!S.posOn || p.slots[j] == S.cur.pos));
       if (i >= 0) { S.sel = i; draw(); }
     }
-    drawSpots();
   };
 }
-$('#spots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.sel = +b.dataset.i; render(); } });
 
 /* 2. Vs computer: show which seat the computer takes */
 function markComputerSeat() {
