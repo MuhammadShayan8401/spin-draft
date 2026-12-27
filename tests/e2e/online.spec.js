@@ -16,6 +16,7 @@ test('two players: budget, challenges and legends in one online room', async ({ 
   await b.locator('#onJoin').click();
   await expect(b.locator('#lobby')).toBeVisible();
 
+  await a.locator('#lobAdv summary').click();
   await a.locator('#lobToss').uncheck();
   await a.locator('#lobPos').uncheck();
   await a.locator('#lobBudget').selectOption('100');

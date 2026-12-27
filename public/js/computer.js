@@ -8,7 +8,7 @@ function aiStep(){if(S.online||S.done||$('#game').hidden||!S.players[who()].ai)r
  if(!ready)return $('#spinBtn').onclick();
  const m=aiChoose(p);if(m.respin){$('#aiMsg').textContent=`${p.name} re-spins: ${m.weak?`nobody from ${c.n} is strong enough`:`nobody from ${c.n} suits an open spot and the challenge`}.`;return $('#reroll').onclick()}
  const team=c.n,slot=p.slots[m.slot];S.sel=m.slot;place(m.name);
- $('#aiMsg').textContent=`${p.name} picked ${m.name} (${team}) for ${slot}`+({main:`: main position, fame ${m.cost}.`,second:`: second position, fame ${m.cost}.`,near:': closest role, nobody fitted exactly.',none:': nobody suited the open spots.'}[m.fit]||'.')+(m.note||'')}
+ $('#gameWhy').hidden=false;$('#aiMsg').textContent=`${p.name} picked ${m.name} (${team}) for ${slot}`+({main:`: main position, fame ${m.cost}.`,second:`: second position, fame ${m.cost}.`,near:': closest role, nobody fitted exactly.',none:': nobody suited the open spots.'}[m.fit]||'.')+(m.note||'')}
 
 $('#spinBtn').onclick=async()=>{
  if(S.online){if(S.done)return leaveRoom();return olSpin()}

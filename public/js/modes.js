@@ -9,7 +9,12 @@ function dropMatch(){try{localStorage.removeItem(SAVE)}catch(e){}}
 function restoreMatch(){let m=null;try{m=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
  if(!m||!Array.isArray(m.players)||!m.players.every(q=>Array.isArray(q.squad)&&Array.isArray(q.slots))||!Array.isArray(m.order)||!Array.isArray(m.labs))return false;
  S=m;$('#resume').hidden=false;return true}
-function render(){renderGame();wallets();saveMatch();$('#gameWhy').hidden=!!S.online||!S.players.some(q=>q.ai);aiSchedule();
+/* phones show one pitch at a time: bring the player on turn into view when the turn changes */
+let shownTurn='';
+function showPitch(){const box=$('#pitch'),el=S.done?null:box.children[who()],key=`${S.t}|${who()}`;
+ if(!el||key==shownTurn||box.scrollWidth<=box.clientWidth)return;shownTurn=key;
+ box.scrollTo({left:el.offsetLeft-box.offsetLeft-(box.clientWidth-el.clientWidth)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function render(){renderGame();showPitch();wallets();saveMatch();$('#gameWhy').hidden=!!S.online||!S.players.some(q=>q.ai)||!$('#aiMsg').textContent;aiSchedule();
  if(!$('#resultPage').hidden){if(S.done)$('#game').hidden=true;else $('#resultPage').hidden=true}
  else if(S.done&&!S.online&&!S.resultShown&&!$('#game').hidden){S.resultShown=true;showResults()}}
 

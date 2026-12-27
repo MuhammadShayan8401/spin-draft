@@ -17,7 +17,7 @@
  <div class="hero">
   <p class="eyebrow">Matchday draft</p>
   <h2 id="authT">Spin it.<br>Pick it.<br><em>Win the vote.</em></h2>
-  <p class="lead">Build your starting eleven against your friends. You type the names, so any player from any era is allowed.</p>
+  <p class="lead">Build your starting eleven against your friends. Spin for a team, then choose from current stars or all-time legends.</p>
   <ol class="steps"><li><b>1</b>Spin a club or country</li><li><b>2</b>Pick one of its players</li><li><b>3</b>Vote for the best XI</li></ol>
  </div>
  <div class="card authCard">
@@ -146,10 +146,6 @@
   <select id="lobSrc"><option value="both">Clubs and countries</option><option value="club">Clubs only</option><option value="nat">Countries only</option></select>
   <label for="lobPreset">Wheel preset</label>
   <div class="row3"><select id="lobPreset"></select><button class="alt" id="lobPresetEdit" type="button">Edit presets</button></div>
-  <label class="chk opt"><input type="checkbox" id="lobPos"><span class="ct"><b>Position wheel</b><small>A second wheel picks the position you must fill.</small></span></label>
-  <label class="chk"><input type="checkbox" id="lobToss"><span class="ct"><b>Random first pick</b><small>A random player picks first.</small></span></label>
-  <label class="chk"><input type="checkbox" id="lobSnake"><span class="ct"><b>Snake order</b><small>The pick order reverses every round.</small></span></label>
-  <label class="chk"><input type="checkbox" id="lobNoRep"><span class="ct"><b>No repeat in a row</b><small>The club or country just spun is left off the next wheel.</small></span></label>
  <label for="lobBudget">Draft mode</label>
  <select id="lobBudget"><option value="0">Classic (no budget)</option><option value="80">Budget: 80 (tight)</option><option value="100">Budget: 100</option><option value="140">Budget: 140 (rich)</option></select>
  <label for="lobEra">Player pool</label>
@@ -158,9 +154,15 @@
   <label for="lobChSel">Challenge wheel</label>
  <select id="lobChSel"><option value="off">Off</option><option value="classic">Classic challenges</option><option value="hard">Hard challenges</option><option value="mine">My challenges</option></select>
  <div id="lobChBox" hidden><textarea id="lobChText" rows="5" aria-label="Challenges, one per line" placeholder="One challenge per line (2 to 12)"></textarea></div>
+ <details id="lobAdv"><summary>Advanced rules</summary>
+  <label class="chk opt"><input type="checkbox" id="lobPos"><span class="ct"><b>Position wheel</b><small>A second wheel picks the position you must fill.</small></span></label>
+  <label class="chk"><input type="checkbox" id="lobToss"><span class="ct"><b>Random first pick</b><small>A random player picks first.</small></span></label>
+  <label class="chk"><input type="checkbox" id="lobSnake"><span class="ct"><b>Snake order</b><small>The pick order reverses every round.</small></span></label>
+  <label class="chk"><input type="checkbox" id="lobNoRep"><span class="ct"><b>No repeat in a row</b><small>The club or country just spun is left off the next wheel.</small></span></label>
  <label for="lobRR">Re-spins per player</label>
   <select id="lobRR"><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
   <label class="chk"><input type="checkbox" id="lobRRAny"><span class="ct"><b>Re-spin on any pick</b><small>Use a re-spin on any of your picks, not only the first of a round.</small></span></label>
+ </details>
    <p class="sub2" id="lobWheel"></p>
   </div>
  </div>

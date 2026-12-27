@@ -278,3 +278,66 @@ input,select{background:#0a0e14}
 #game .card,#presets,#toss{background:linear-gradient(180deg,var(--card2),var(--card))}
 #bar{text-transform:uppercase;letter-spacing:.06em}
 @media(max-width:860px){#auth{grid-template-columns:1fr;gap:20px;margin-top:0}#setup{grid-template-columns:1fr}.profile{position:static}.actions,.roomGrid{grid-template-columns:1fr}.homeTabs .seg,.seg button{padding:8px 6px;font-size:.7rem;letter-spacing:.06em}}
+
+/* ===== premium pass: fewer boxes, more air, one clear action per screen ===== */
+:root{--r-card:18px;--r-ctl:12px;--hair:color-mix(in srgb,var(--line) 70%,transparent)}
+main{max-width:1180px;padding:16px 16px 56px}
+.card{border-radius:var(--r-card);border-color:var(--hair);padding:22px}
+.card::before{display:none}
+.card>.eyebrow{display:none}
+.topbar .tag{opacity:.6}
+input,select,textarea,button{border-radius:var(--r-ctl)}
+input,select{min-height:46px}
+button{min-height:44px;transition:filter .15s,border-color .15s}
+button:hover:not(:disabled){filter:brightness(1.12)}
+:where(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button.alt{background:transparent;border:1px solid var(--line)}
+label{margin-top:14px}
+h2{line-height:1.1;margin-bottom:6px}
+h3{margin-top:22px}
+.sub2,.hint{line-height:1.55}
+.hubMain{display:flex;flex-direction:column;gap:14px}
+#modes{gap:10px}#modes button{padding:14px 10px;border-width:1px;min-height:74px}
+#modes button[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 12%,transparent);box-shadow:inset 0 0 0 1px var(--gold)}
+.homeTabs.seg{margin:2px 0}
+#names{grid-template-columns:1fr;gap:8px}.nf{grid-template-columns:minmax(0,1fr) 112px;gap:8px}
+#adv{border-top:1px solid var(--hair);margin-top:18px;padding-top:12px}
+#adv summary,#lobAdv summary{cursor:pointer;font-weight:700;padding:6px 0}
+#lobAdv{border-top:1px solid var(--hair);margin-top:18px;padding-top:10px}
+.act{border-color:var(--hair)}
+
+/* match screen */
+#bar{margin:4px 0 10px}
+#game>.btns{justify-content:flex-end;margin:0 0 10px}#game>.btns button,#game>.btns button:first-child{flex:0 0 auto;min-height:38px;padding:6px 14px;font-size:.85rem}
+#game .grid{grid-template-columns:minmax(340px,420px) minmax(0,1fr);gap:16px;align-items:start}
+#reel{max-width:320px;border-color:var(--hair)}
+#reelArt img[src*="/badges/"]{background:#f4f6f5;border-radius:50%;padding:14px;box-sizing:border-box;aspect-ratio:1;height:100%;width:auto}
+#spinBtn{width:100%;min-height:52px;font-size:1.05rem}
+#gameWhy{display:block;margin:0 auto 10px;min-height:36px;font-size:.85rem}
+#gameWhy[hidden]{display:none}
+#squad{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));max-height:340px;gap:8px}
+#squad>.hint{grid-column:1/-1;margin:6px 0 0;font-weight:700}
+#squad .pl{min-height:48px}
+@media(max-width:860px){#pick>.btns{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:5;background:var(--card);border-top:1px solid var(--hair);padding:10px 0;margin-bottom:-10px}}
+#pick>.btns button{min-height:50px}
+
+@media(max-width:860px){
+ #setup.hub{display:flex;flex-direction:column;gap:14px}
+ #setup .hubMain{order:0}#setup .profile{order:1}
+ #game .grid{grid-template-columns:minmax(0,1fr)}
+}
+/* phones: one full-width pitch at a time, swipe between players */
+@media(max-width:780px){
+ .card{padding:18px 16px}
+ .topbar .tag{display:none}
+ .pitches{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px;scrollbar-width:thin}
+ .pitches>*{flex:0 0 88%;scroll-snap-align:center;min-width:0}
+ .pitches>:only-child{flex-basis:100%}
+ .pitches .dot{width:40px;height:40px;font-size:.78rem}
+ .pitches .sl{font-size:.72rem}
+ .pitch{min-height:430px;padding:14px 6px}
+ #game .grid>.card:last-child{padding:12px 10px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(max-width:860px){#setup.hub{align-items:stretch}#setup .profile{width:100%}}
+#pick>.btns button{flex:1 1 0}#pick>.btns #add{flex:1.5 1 0}
