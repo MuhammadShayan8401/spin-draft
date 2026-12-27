@@ -89,3 +89,12 @@ test('service worker: player lists come from the network when online, from the c
   sw.net.online = false;
   assert.equal((await sw.call(url)).body, 'net:/players.json');
 });
+
+test('service worker: scripts and styles are not served stale after a release', async () => {
+  const sw = loadSW();
+  for (const file of ['/css/style.css', '/js/game.js', '/ai.js']) {
+    await sw.call(`https://app.example${file}`);
+    await sw.call(`https://app.example${file}`);
+    assert.equal(sw.fetched.filter((p) => p === file).length, 2, file);
+  }
+});

@@ -2,7 +2,7 @@
    - the game page and icons are cached on first visit and refreshed whenever you are online
    - /api/rooms is never cached: online rooms need a connection and the page says so
    Bump VERSION when you change this file's caching rules or the PRECACHE list. */
-const VERSION = 'v37';
+const VERSION = 'v38';
 const SHELL = `spin-shell-${VERSION}`, FONTS = `spin-fonts-${VERSION}`;
 const PRECACHE = ['/', '/players.json', '/legends.json', '/prices.json', '/positions.json', '/css/style.css', '/js/rules.js', '/js/core.js', '/js/shuffle.js', '/js/challenges.js', '/js/game.js', '/js/presets.js', '/js/match.js', '/js/modes.js', '/js/computer.js', '/js/toss.js', '/js/players.js', '/js/online.js', '/js/account.js', '/js/app.js', '/js/flow.js', '/ai.js', '/lab.js', '/traits.json', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png', '/badges/real-madrid.png', '/badges/barcelona.png', '/badges/man-city.png', '/badges/liverpool.png', '/badges/arsenal.png', '/badges/bayern.png', '/badges/psg.png', '/badges/inter.png', '/badges/juventus.png', '/badges/chelsea.png', '/badges/man-united.png', '/badges/atletico.png', '/badges/ac-milan.png', '/badges/dortmund.png', '/flags/br.svg', '/flags/ar.svg', '/flags/fr.svg', '/flags/gb-eng.svg', '/flags/es.svg', '/flags/pt.svg', '/flags/de.svg', '/flags/nl.svg', '/flags/it.svg', '/flags/be.svg', '/flags/hr.svg', '/flags/ma.svg'];
 const NETWORK_TIMEOUT_MS = 3500;
@@ -48,7 +48,7 @@ async function networkFirst(e) {
   }
 }
 
-/* player data changes without a VERSION bump: ask the network first, use the cached copy when offline or slow */
+/* network first, with the cached copy when offline or slow: player data, scripts and styles */
 async function freshData(e) {
   const cache = await caches.open(SHELL);
   try {
@@ -76,7 +76,8 @@ self.addEventListener('fetch', (e) => {
     if (url.pathname.startsWith('/api/')) return;
     if (req.mode === 'navigate') return e.respondWith(networkFirst(e));
     if (url.pathname === '/sw.js') return;                             // always fetched fresh
-    if (/^\/(players|legends|prices|positions|traits)\.json$/.test(url.pathname)) return e.respondWith(freshData(e));
+    // data, scripts and styles must match the page, so ask the network first
+    if (/^\/(players|legends|prices|positions|traits)\.json$|\.(js|css)$/.test(url.pathname)) return e.respondWith(freshData(e));
     return e.respondWith(cacheFirst(e));
   }
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') return e.respondWith(staleWhileRevalidate(e, FONTS));

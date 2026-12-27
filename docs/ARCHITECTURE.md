@@ -46,7 +46,7 @@ Turn order, spinning and re-spins are still implemented twice (`lib/rooms.js` an
 Counters in Redis (`kv:rl:*`), set in `lib/limit.js`, keyed by the address Vercel reports.
 
 ## Offline and caching
-The page itself and the data JSON files are fetched from the network first, with the cache as a fallback.
-Other files, including all scripts, the stylesheet, badges and flags, are served from the cache first.
+The page, scripts, styles and data JSON files are fetched from the network first, with the cache as a fallback.
+Images, including badges, flags and icons, are served from the cache first.
 **Bump `VERSION` in `public/sw.js` when you change one of those**, or installed copies keep the old file.
 API requests are never cached.

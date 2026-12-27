@@ -13,7 +13,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - No runtime npm packages without a strong reason.
 - Shared rules belong in `public/js/rules.js`. Turn and spin logic exists on both sides and changes together.
 - Escape any user text before putting it in the page (`esc`).
-- Bump `VERSION` in `public/sw.js` when changing cache-first files.
+- Bump `VERSION` in `public/sw.js` when replacing an image or changing the precache list.
 - Never commit secrets or `.env` files.
 - Record user-visible changes in `CHANGELOG.md`.
 
