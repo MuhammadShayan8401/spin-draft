@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/css/style.css"></head>
 <body><main>
 <div id="appbar" hidden><span id="offMsg" hidden>You are offline. The single-device game still works. Online rooms need internet.</span><button id="install" hidden>Install app</button></div>
-<header class="topbar"><h1><img src="/icons/favicon-32.png" alt="" width="30" height="30">Spin Draft XI</h1><span class="tag">Football draft game</span><button type="button" id="menuBtn" aria-label="Open menu" aria-haspopup="dialog">☰</button></header>
+<header class="topbar"><h1><img src="/icons/favicon-32.png" alt="" width="30" height="30">Spin Draft XI</h1><span class="tag">Football draft game</span><button type="button" id="muteBtn">🔊</button><button type="button" id="menuBtn" aria-label="Open menu" aria-haspopup="dialog">☰</button></header>
 <div id="boot" role="status" aria-label="Loading"><div class="sk sk-title"></div><div class="sk sk-card"></div><div class="sk sk-line"></div><div class="sk sk-card"></div></div>
 
 <section id="auth" hidden aria-labelledby="authT">
@@ -274,7 +274,7 @@
   <div class="btns" style="margin-top:10px"><button id="edSave" type="button">Save</button><button class="alt" id="edCancel" type="button">Cancel</button></div><p id="edMsg" role="status" style="color:var(--red);font-weight:600"></p></div>
 </div>
 <dialog id="menu" aria-label="Menu"><div class="menuHead"><b>Menu</b><button class="alt" type="button" id="menuClose" aria-label="Close menu">✕</button></div>
- <nav><button type="button" data-page="how">How to play</button><button type="button" id="menuLab">AI Lab</button><button type="button" data-page="about">About</button><button type="button" data-page="terms">Terms of use</button><button type="button" data-page="privacy">Privacy</button></nav></dialog>
+ <nav><button type="button" id="musicBtn">Music</button><button type="button" id="fxBtn">Sound effects</button><button type="button" data-page="how">How to play</button><button type="button" id="menuLab">AI Lab</button><button type="button" data-page="about">About</button><button type="button" data-page="terms">Terms of use</button><button type="button" data-page="privacy">Privacy</button></nav></dialog>
 <dialog id="infoBox" aria-labelledby="infoTitle"><div class="menuHead"><h2 id="infoTitle"></h2><button class="alt" type="button" id="infoClose" aria-label="Close">✕</button></div><div id="infoBody"></div></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script src="/js/rules.js"></script>
@@ -293,6 +293,7 @@
 <script src="/js/app.js"></script>
 <script src="/js/flow.js"></script>
 <script src="/js/info.js"></script>
+<script src="/js/sound.js"></script>
 <script src="/ai.js"></script>
 <script src="/lab.js"></script>
 </body></html>
