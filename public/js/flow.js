@@ -16,9 +16,9 @@ function markComputerSeat() {
 $('#np').addEventListener('change', markComputerSeat);
 
 /* 3. The phone's back button goes back one screen instead of leaving the app */
-const BACK = { budgetPage: '#bpBack', challengePage: '#cpBack', labPage: '#labBack', presets: '#pBack', game: '#gameBack', toss: '#tossBack', resultPage: '#rsHome' };
+const BACK = { budgetPage: '#bpBack', challengePage: '#cpBack', labPage: '#labBack', presets: '#pBack', game: '#gameBack', toss: '#tossBack', resultPage: '#rsHome', menu: '#menuClose', infoBox: '#infoClose' };
 let pushed = false, dropping = false;
-const screenNow = () => SCREENS.find(x => !$('#' + x).hidden);
+const screenNow = () => ['infoBox', 'menu'].find(x => $('#' + x).open) || SCREENS.find(x => !$('#' + x).hidden);
 function syncHistory() {
   const away = !['setup', undefined].includes(screenNow());
   if (away && !pushed) { history.pushState({ sd: 1 }, ''); pushed = true; }
@@ -33,3 +33,4 @@ addEventListener('popstate', () => {
   syncHistory();
 });
 new MutationObserver(syncHistory).observe(document.querySelector('main'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+for (const id of ['menu', 'infoBox']) new MutationObserver(syncHistory).observe($('#' + id), { attributeFilter: ['open'] });

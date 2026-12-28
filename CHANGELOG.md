@@ -3,6 +3,7 @@
 ## Unreleased
 ### Added
 - Project documentation.
+- Menu with How to play, About, Terms of use and Privacy pages, and loading placeholders.
 - Shared rate limits for sign-up, login, room creation and joining.
 - Browser tests, CI, a local development server and player data checks.
 

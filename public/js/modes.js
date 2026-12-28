@@ -31,7 +31,8 @@ function pickMode(m){GMODE=m;const ai=m=='ai',set=(id,v)=>{$(id).value=v;$(id).d
 for(const b of document.querySelectorAll('#modes button'))b.onclick=()=>pickMode(b.dataset.mode);
 function bpFill(){const teams=[...new Set([...Object.keys(SQUADS.club),...CLUB_NAMES])].map(t=>['club',t]).concat(NAT_NAMES.map(t=>['country',t]));
  $('#bpTeam').innerHTML=teams.map(([k,t])=>`<option value="${k}|${esc(t)}">${esc(t)}${k=='country'?' (country)':''}</option>`).join('');bpShow()}
-function bpShow(){const[k,n]=$('#bpTeam').value.split('|'),q=plain($('#bpFind').value.trim()),seen=new Set();
+function bpShow(){if(squadsLoading()){$('#bpList').innerHTML=DATA_FAILED?'<li>Player lists could not load. Check your connection and reload.</li>':'<li>'+skeleton(5)+'</li>';return}
+ const[k,n]=$('#bpTeam').value.split('|'),q=plain($('#bpFind').value.trim()),seen=new Set();
  const l=[SQUADS,LEGENDS].flatMap(g=>(g[k]||{})[n]||[]).map(x=>x[0]).filter(x=>!seen.has(plain(x))&&seen.add(plain(x))&&plain(x).includes(q)).sort((a,b)=>priceOf(b)-priceOf(a)||a.localeCompare(b));
  $('#bpList').innerHTML=l.map(x=>`<li><span>${esc(x)}</span><em>${esc(posOf(x)[0].join('/'))}</em><b>${priceOf(x)}</b></li>`).join('')||'<li>No players found.</li>'}
 function bpOpen(){$('#setup').hidden=true;$('#budgetPage').hidden=false;bpFill();scrollTo(0,0)}

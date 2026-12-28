@@ -1,6 +1,10 @@
 /* Squad lists (players.json). They only suggest names: typing any other name still works. */
 let SQUADS={club:{},country:{}};
-fetch('/players.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;SQUADS=j;if(S.pl&&!$('#pick').hidden)plist(...S.pl)}).catch(()=>{});
+let DATA_FAILED=false;
+const squadsLoading=()=>!Object.keys(SQUADS.club).length;
+const skeleton=n=>'<div class="skGrid" role="status" aria-label="Loading players">'+'<div class="sk sk-row"></div>'.repeat(n)+'</div>';
+function dataArrived(){if(S.pl&&!$('#pick').hidden)plist(...S.pl);if(!$('#budgetPage').hidden)bpFill()}
+fetch('/players.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{SQUADS=j;dataArrived()}).catch(()=>{DATA_FAILED=true;dataArrived()});
 const plain=RULES.nameKey;
 /* positions.json: exact slots per player, [main, second]. */
 let POS={};
@@ -18,7 +22,8 @@ const openSpots=p=>p.slots.map((t,i)=>({t,i})).filter(({t,i})=>!p.squad[i]&&(!S.
 function homeSpot(p,name){const l=openSpots(p),hit=l.find(s=>fitOf(name,s.t)=='main')||l.find(s=>fitOf(name,s.t)=='second');return hit?hit.i:null}
 /* choose the spot for a named player, unless the person has tapped one */
 function seat(p,name){if(S.sel!=null&&!S.auto)return;S.sel=homeSpot(p,name);S.auto=true;drawPitches()}
-function plist(list,p,c){S.pl=[list,p,c];const t=tappedSpot(p),all=squadOf(c),where=t?` for your ${t} spot`:'';
+function plist(list,p,c){S.pl=[list,p,c];
+ if(squadsLoading()&&!DATA_FAILED){$('#plist').innerHTML=skeleton(6);return}const t=tappedSpot(p),all=squadOf(c),where=t?` for your ${t} spot`:'';
  $('#plist').innerHTML=`<p class="hint">${all.length?`Choose a player from ${esc(c.n)}${where}${strictList(c)?'.':', or type another name.'}${t?'':' He goes to his position; tap a spot on the pitch to change it.'}${S.budget?` You can spend up to ${maxSpend(p)}.`:''}`:`Type the name of any ${esc(c.n)} player, then tap a spot on your pitch.`}</p><div id="prev"></div><div id="squad"></div>`;prev()}
 function squadList(){const box=$('#squad');if(!box||!S.pl)return;const[,p,c]=S.pl,t=tappedSpot(p),typed=$('#pn').value.trim(),all=squadOf(c);
  const exact=all.some(x=>x[0]==typed),q=exact?'':plain(typed),taken=new Set(S.players.flatMap(s=>s.squad).filter(Boolean).map(plain));

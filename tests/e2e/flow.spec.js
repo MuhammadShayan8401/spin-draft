@@ -25,3 +25,15 @@ test('a new player reaches a first pick without scrolling to the pitch, and back
   await expect(page.locator('#game')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('the menu opens the information pages, and back closes them', async ({ page }) => {
+  const errors = await open(page);
+  await page.locator('#menuBtn').click();
+  await page.locator('#menu [data-page=terms]').click();
+  await expect(page.locator('#infoTitle')).toHaveText('Terms of use');
+  await page.goBack();
+  await expect(page.locator('#infoBox')).toBeHidden();
+  await expect(page.locator('#setup')).toBeVisible();
+  await expect(page.locator('#boot')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

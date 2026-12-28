@@ -348,3 +348,25 @@ h3{margin-top:22px}
 .nf input:disabled{opacity:.65}
 @media(max-width:860px){#auth .steps{display:none}}
 .homeTabs[hidden]{display:none}
+
+/* ===== menu, information pages, loading placeholders ===== */
+#menuBtn{margin-left:auto;background:transparent;color:inherit;border:1px solid var(--line);min-width:44px;font-size:1.15rem;padding:0 10px}
+dialog{background:var(--card);color:inherit;border:1px solid var(--line);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+#menu{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(300px,82vw);border-width:0 0 0 1px;border-radius:18px 0 0 18px}
+#menu nav{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+#menu nav button{text-align:left;background:transparent;color:inherit;border:0;padding:12px 8px;font-weight:700}
+#menu nav button[hidden]{display:none}
+#infoBox{width:min(620px,94vw);max-height:86dvh;border-radius:var(--r-card)}
+#infoBox[open]{display:flex;flex-direction:column}
+#infoBody{overflow:auto;line-height:1.6}#infoBody li{margin-bottom:6px}
+.menuHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.menuHead button{flex:0 0 auto;min-width:44px}
+#infoBody a,.fh a{color:var(--gold)}
+.sk{border-radius:12px;background:linear-gradient(100deg,var(--line) 30%,color-mix(in srgb,var(--line) 50%,#fff 8%) 50%,var(--line) 70%);background-size:220% 100%;animation:shimmer 1.3s linear infinite;opacity:.55}
+@keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+#boot{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.sk-title{height:34px;width:55%}.sk-card{height:150px}.sk-line{height:44px}
+.skGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.sk-row{height:48px}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+#bpList li .skGrid{flex:1;grid-template-columns:1fr}

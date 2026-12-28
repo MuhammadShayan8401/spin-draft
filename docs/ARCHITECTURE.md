@@ -22,6 +22,7 @@ global scope and **load order matters** (see the end of `index.html`):
 | `js/match.js`, `computer.js` | Results, navigation, computer turns |
 | `js/online.js`, `account.js`, `app.js` | Rooms, accounts, home screen and install |
 | `js/flow.js` | Computer seat, phone back button |
+| `js/info.js` | Menu, About, Terms, Privacy, first-load placeholder |
 | `ai.js`, `lab.js` | Computer opponent and AI Lab |
 
  A single-device match runs entirely in the browser.
