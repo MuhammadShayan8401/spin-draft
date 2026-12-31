@@ -1,19 +1,37 @@
 /* Music and sound effects, synthesised with the Web Audio API: original, no audio files, works offline. */
-const SOUND = { music: true, effects: true };
-try { Object.assign(SOUND, JSON.parse(localStorage.getItem('sd_sound')) || {}); } catch (e) {}
+const SOUND = { muted: false, music: 60, effects: 70 }; // volumes are 0 to 100
+try {
+  const saved = JSON.parse(localStorage.getItem('sd_sound')) || {};
+  for (const k of ['music', 'effects']) { // older versions saved on/off
+    if (typeof saved[k] == 'number' && saved[k] >= 0 && saved[k] <= 100) SOUND[k] = saved[k];
+    else if (saved[k] === false) SOUND[k] = 0;
+  }
+  SOUND.muted = saved.muted === true || (saved.music === false && saved.effects === false);
+  if (saved.music === false && saved.effects === false) { SOUND.music = 60; SOUND.effects = 70; }
+} catch (e) {}
 let ac = null, musicOut = null, fxOut = null, noiseBuf = null, musicTimer = 0, step = 0, nextAt = 0;
+const Ctx = window.AudioContext || window.webkitAudioContext; // older Safari only has the prefixed name
+const level = (kind) => (SOUND.muted ? 0 : (SOUND[kind] / 100) ** 1.5); // gentler curve: the low end stays usable
+function setGains() {
+  if (!ac) return;
+  musicOut.gain.value = 0.22 * level('music');
+  fxOut.gain.value = 0.6 * level('effects');
+}
 
 function audio() { // browsers only allow sound after a tap, so this is first called from one
+  if (!Ctx) return null;
   if (!ac) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    ac = new Ctx();
-    musicOut = ac.createGain(); musicOut.gain.value = 0.11; musicOut.connect(ac.destination);
-    fxOut = ac.createGain(); fxOut.gain.value = 0.35; fxOut.connect(ac.destination);
+    try { ac = new Ctx(); } catch (e) { return null; }
+    musicOut = ac.createGain(); musicOut.connect(ac.destination);
+    fxOut = ac.createGain(); fxOut.connect(ac.destination);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    setGains();
+    const silent = ac.createBufferSource(); // older iOS unlocks only when something is played inside the tap
+    silent.buffer = ac.createBuffer(1, 1, ac.sampleRate); silent.connect(ac.destination); silent.start(0);
   }
-  if (ac.state == 'suspended') ac.resume();
+  // 'suspended', or 'interrupted' on iOS after a call or switching apps
+  if (ac.state != 'running') { const p = ac.resume(); if (p) p.catch(() => {}); }
   return ac;
 }
 function envelope(out, at, length, peak) {
@@ -40,7 +58,7 @@ const FX = {
   cheer: () => { noise(2.2, 900, { peak: 0.5, q: 0.6 }); noise(1.8, 2200, { at: ac.currentTime + 0.15, peak: 0.25, q: 0.8 });
     [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, { at: ac.currentTime + i * 0.11, type: 'triangle', peak: 0.3 })); },
 };
-function play(name) { if (SOUND.effects && !document.hidden && audio()) FX[name](); }
+function play(name) { if (level('effects') && !document.hidden && audio()) FX[name](); }
 
 /* music: a calm four-chord loop with a soft beat */
 const CHORDS = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
@@ -56,30 +74,43 @@ function schedule() {
   }
 }
 function syncMusic() {
-  const want = SOUND.music && !document.hidden && ac;
-  if (want && !musicTimer) { nextAt = ac.currentTime + 0.1; musicOut.gain.value = 0.11; musicTimer = setInterval(schedule, 120); schedule(); }
-  if (!want && musicTimer) { clearInterval(musicTimer); musicTimer = 0; musicOut.gain.value = 0; }
+  const want = level('music') > 0 && !document.hidden && ac;
+  if (want && !musicTimer) { nextAt = ac.currentTime + 0.1; musicTimer = setInterval(schedule, 120); schedule(); }
+  if (!want && musicTimer) { clearInterval(musicTimer); musicTimer = 0; }
+  setGains();
 }
 
-/* controls: one mute button in the header, separate switches in the menu */
+/* controls: the header button opens a panel with mute and two sliders */
+const audible = () => level('music') > 0 || level('effects') > 0;
 function drawSound() {
-  const on = SOUND.music || SOUND.effects;
-  $('#muteBtn').textContent = on ? '🔊' : '🔇';
-  $('#muteBtn').setAttribute('aria-label', on ? 'Mute all sound' : 'Turn sound on');
-  $('#musicBtn').textContent = `Music: ${SOUND.music ? 'on' : 'off'}`;
-  $('#fxBtn').textContent = `Sound effects: ${SOUND.effects ? 'on' : 'off'}`;
+  const v = !audible() ? 0 : Math.max(SOUND.music, SOUND.effects) < 50 ? 1 : 2;
+  $('#muteBtn').dataset.level = v;
+  $('#muteBtn').setAttribute('aria-label', v ? 'Sound settings' : 'Sound settings (muted)');
+  $('#soundMute').textContent = SOUND.muted ? 'Turn sound on' : 'Mute all';
+  $('#soundMute').setAttribute('aria-pressed', SOUND.muted);
+  for (const k of ['music', 'effects']) { $(`#vol_${k}`).value = SOUND[k]; $(`#out_${k}`).textContent = SOUND.muted || !SOUND[k] ? 'Off' : `${SOUND[k]}%`; }
+  $('#soundNote').textContent = Ctx ? 'No sound on a phone? Turn up the media volume and switch off silent mode.' : 'This browser cannot play game sounds.';
 }
 function setSound(change) {
   Object.assign(SOUND, change);
   try { localStorage.setItem('sd_sound', JSON.stringify(SOUND)); } catch (e) {}
   drawSound(); if (audio()) syncMusic();
 }
-$('#muteBtn').onclick = () => { const on = !(SOUND.music || SOUND.effects); setSound({ music: on, effects: on }); };
-$('#musicBtn').onclick = () => setSound({ music: !SOUND.music });
-$('#fxBtn').onclick = () => setSound({ effects: !SOUND.effects });
-document.addEventListener('pointerdown', () => { if ((SOUND.music || SOUND.effects) && audio()) syncMusic(); });
+$('#muteBtn').onclick = () => { drawSound(); $('#soundBox').showModal(); };
+$('#soundClose').onclick = () => $('#soundBox').close();
+$('#soundBox').addEventListener('click', e => { if (e.target == $('#soundBox')) $('#soundBox').close(); });
+$('#soundMute').onclick = () => setSound(SOUND.muted || !audible() ? { muted: false, music: SOUND.music || 60, effects: SOUND.effects || 70 } : { muted: true });
+for (const k of ['music', 'effects']) $(`#vol_${k}`).oninput = e => setSound({ [k]: +e.target.value, muted: false });
+$('#soundTest').onclick = () => { if (audio()) play('land'); };
+$('#menuSound').onclick = () => { $('#menu').close(); $('#muteBtn').click(); };
+/* a touch counts as permission for sound only when the finger lifts, so listen for that, clicks and keys */
+for (const type of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(type, () => { if (audible() && audio()) syncMusic(); }, { capture: true, passive: true });
 document.addEventListener('click', e => { if (e.target.closest('button')) play('tap'); });
-document.addEventListener('visibilitychange', () => { if (ac) syncMusic(); });
+document.addEventListener('visibilitychange', () => {
+  if (!ac) return;
+  syncMusic();
+  const p = document.hidden ? ac.suspend() : ac.resume(); if (p) p.catch(() => {}); // save battery in the background
+});
 drawSound();
 
 /* hook the game's moments, without changing the screens' own code */

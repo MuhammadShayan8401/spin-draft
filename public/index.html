@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/css/style.css"></head>
 <body><main>
 <div id="appbar" hidden><span id="offMsg" hidden>You are offline. The single-device game still works. Online rooms need internet.</span><button id="install" hidden>Install app</button></div>
-<header class="topbar"><h1><img src="/icons/logo.svg" alt="" width="32" height="32">Spin Draft XI</h1><span class="tag">Football draft game</span><button type="button" id="muteBtn">🔊</button><button type="button" id="menuBtn" aria-label="Open menu" aria-haspopup="dialog">☰</button></header>
+<header class="topbar"><h1><img src="/icons/logo.svg" alt="" width="32" height="32">Spin Draft XI</h1><span class="tag">Football draft game</span><button type="button" id="muteBtn" data-level="2" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="w1" d="M15 9a4 4 0 0 1 0 6"/><path class="w2" d="M18 6a8 8 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button><button type="button" id="menuBtn" aria-label="Open menu" aria-haspopup="dialog">☰</button></header>
 <div id="boot" role="status" aria-label="Loading"><div class="sk sk-title"></div><div class="sk sk-card"></div><div class="sk sk-line"></div><div class="sk sk-card"></div></div>
 
 <section id="auth" hidden aria-labelledby="authT">
@@ -274,8 +274,13 @@
   <div class="btns" style="margin-top:10px"><button id="edSave" type="button">Save</button><button class="alt" id="edCancel" type="button">Cancel</button></div><p id="edMsg" role="status" style="color:var(--red);font-weight:600"></p></div>
 </div>
 <dialog id="menu" aria-label="Menu"><div class="menuHead"><b>Menu</b><button class="alt" type="button" id="menuClose" aria-label="Close menu">✕</button></div>
- <nav><button type="button" id="musicBtn">Music</button><button type="button" id="fxBtn">Sound effects</button><button type="button" data-page="how">How to play</button><button type="button" id="menuLab">AI Lab</button><button type="button" data-page="about">About</button><button type="button" data-page="terms">Terms of use</button><button type="button" data-page="privacy">Privacy</button></nav></dialog>
+ <nav><button type="button" id="menuSound">Sound</button><button type="button" data-page="how">How to play</button><button type="button" id="menuLab">AI Lab</button><button type="button" data-page="about">About</button><button type="button" data-page="terms">Terms of use</button><button type="button" data-page="privacy">Privacy</button></nav></dialog>
 <dialog id="infoBox" aria-labelledby="infoTitle"><div class="menuHead"><h2 id="infoTitle"></h2><button class="alt" type="button" id="infoClose" aria-label="Close">✕</button></div><div id="infoBody"></div></dialog>
+<dialog id="soundBox" aria-labelledby="soundTitle"><div class="menuHead"><h2 id="soundTitle">Sound</h2><button class="alt" type="button" id="soundClose" aria-label="Close">✕</button></div>
+ <label for="vol_music">Music <output id="out_music" for="vol_music"></output></label><input type="range" id="vol_music" min="0" max="100" step="5">
+ <label for="vol_effects">Effects <output id="out_effects" for="vol_effects"></output></label><input type="range" id="vol_effects" min="0" max="100" step="5">
+ <div class="btns"><button class="go" type="button" id="soundMute">Mute all</button><button class="alt" type="button" id="soundTest">Test sound</button></div>
+ <p class="hint" id="soundNote"></p></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script src="/js/rules.js"></script>
 <script src="/js/core.js"></script>

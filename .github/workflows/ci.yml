@@ -27,7 +27,7 @@ jobs:
         run: npm test
       - name: Browser tests
         run: |
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit firefox
           npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

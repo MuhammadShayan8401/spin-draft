@@ -3,6 +3,7 @@
 ## Unreleased
 ### Added
 - Project documentation.
+- Sound panel with separate music and effects volume, and fixes for starting sound on phones.
 - New logo and app icons: a fanned draft with XI.
 - Background music and sound effects, with mute controls.
 - Menu with How to play, About, Terms of use and Privacy pages, and loading placeholders.
