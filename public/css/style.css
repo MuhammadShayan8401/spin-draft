@@ -380,3 +380,8 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 #soundBox input[type=range]{width:100%;min-height:44px;accent-color:var(--gold);background:transparent;border:0;padding:0;touch-action:pan-y}
 #soundBox .btns button{flex:1 1 0}
 @media(max-width:420px){.topbar h1,header h1{font-size:1.1rem;white-space:nowrap}header .tag{display:none}}
+
+/* speaker icon: gold when sound is on, grey with a cross when muted */
+#muteBtn{width:44px;height:44px;padding:0;border-radius:50%;color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+#muteBtn[data-level="0"]{color:#8a93a3;background:transparent;border-color:var(--line)}
+#muteBtn:active{transform:scale(.94)}
